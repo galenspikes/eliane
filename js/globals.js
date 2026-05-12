@@ -37,6 +37,17 @@ let utilities = [];//we'll populate this in the context_utilities.js file as we 
 */
 let samples = []; //this will store the sound buffers to be played as samples, those samples will be loaded in app.js
 
+function reportError(msg) {
+    errorLog.classList.add("error");
+    errorLog.innerText = msg;
+}
+
+const runtime = createElianeBrowserRuntime({
+    reportError,
+    getFunctions: () => functions,
+    getSequence: () => sequence
+});
+
 /*
 nextFunction
 This function receives the next event in the sequence and executes it. All registered functions MUST HAVE this mechanism implemented
@@ -46,50 +57,12 @@ This event is an object with a function name, a wait time, an object of argument
 
 */
 function nextFunction(next){
-    let {functionName,wait,args,bpm} = next;
-    setTimeout(() => {
-        sequenceIndex++;//update the global index
-        try{
-            //if there's another event, we pass it as the first argument, if not, we pass NULL
-            functions[functionName](sequenceIndex < sequence.length ? sequence[sequenceIndex] : null, args,bpm);
-        }catch(error){
-            errorLog.classList.add("error");
-            let errorMsg = error.toString().split(":");
-
-            if(errorMsg[0] == "TypeError"){
-                errorLog.innerText = `'${functionName}' is not a function.`;
-            }else{
-                errorLog.innerText = errorMsg[1].trim();
-            }
-        }
-    }, wait);//we wait the specified time
+    runtime.dispatchNext(next);
 }
 
 //sequenceStart --> this function kickstarts the sequence
 function sequenceStart(){
-    sequenceIndex = 0;//reset our timeline
-    if(sequence.length > 0){//if there is at least one event in the sequence, PLAY!!!
-        let {functionName,wait,args,bpm} = sequence[0];
-        setTimeout(() => {
-            sequenceIndex++;//update the global index
-            try{
-                //if there's another event, we pass it as the first argument, if not, we pass NULL
-                functions[functionName](sequenceIndex < sequence.length ? sequence[sequenceIndex] : null, args,bpm);
-            }catch(error){
-                errorLog.classList.add("error");
-                let errorMsg = error.toString().split(":");
-
-                if(errorMsg[0] == "TypeError"){
-                    errorLog.innerText = `'${functionName}' is not a function.`;
-                }else{
-                    errorLog.innerText = errorMsg[1].trim();
-                }
-            }
-        }, wait);//we wait the specified time
-    }else{
-        errorLog.classList.add("error");
-        errorLog.innerText = "there's nothing to play =(";
-    }
+    runtime.start();
 }
 
 

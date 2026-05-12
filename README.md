@@ -4,6 +4,64 @@ You can find an online working version of *éliane* [here](https://jgms.github.i
 
 If you want to see some code examples you can go [here](https://github.com/jgms/construye-un-castillo), and if you just want to listen to said examples, you can go [here](https://maravillosarealidad.bandcamp.com/album/construye-un-castillo-chalo-abajo).
 
+## compile from CLI (Node.js)
+
+If you want to use *éliane* without the frontend, you can compile any script into the same sequence event JSON used by the browser runtime:
+
+Install dependencies first:
+
+```bash
+npm install
+```
+
+```bash
+node cli/eliane-compile.js path/to/piece.eliane
+```
+
+Write to file:
+
+```bash
+node cli/eliane-compile.js path/to/piece.eliane --out piece.sequence.json
+```
+
+Include AST in output:
+
+```bash
+node cli/eliane-compile.js path/to/piece.eliane --ast --out piece.compile.json
+```
+
+You can also read from STDIN:
+
+```bash
+echo 'pulse 60; simple_wave frequency: 220; wait 1;' | node cli/eliane-compile.js -
+```
+
+## render WAV from CLI (Node.js)
+
+You can render `.eliane` scripts headlessly and write a WAV file:
+
+```bash
+node cli/eliane-render.js path/to/piece.eliane --out piece.wav
+```
+
+With options:
+
+```bash
+node cli/eliane-render.js path/to/piece.eliane --out piece.wav --sample-rate 44100 --channels 2 --tail 3
+```
+
+From STDIN:
+
+```bash
+echo 'pulse 60; simple_wave frequency: 220, sustain: 1, release: 1; wait 2;' | node cli/eliane-render.js - --out test.wav
+```
+
+### headless parity caveats
+
+- The headless renderer uses an offline Node audio backend and schedules events by absolute timeline position.
+- Browser-only UI behavior (meters, DOM feedback, play/stop buttons) is not part of headless rendering.
+- Stereo pan is currently treated as passthrough in Node (no spatial panner implementation in the selected backend), so rendered tone placement can differ from browser playback.
+
 ## what
 
 *éliane* is an environment for programming electronic music, whose main concern is to **separate the sound design from the sequencing**, allowing the creation of, for a lack of a better name, "scripted scores". At its very core it's just a **code based function sequencer** I developed with the aim of making my workflow a little more playful and inspiring.
