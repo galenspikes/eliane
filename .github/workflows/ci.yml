@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+      - name: Render smoke test
+        run: |
+          echo 'pulse 60; simple_wave frequency: 220, sustain: 1, release: 1, amplitude: 0.2; wait 1;' \
+            | node cli/eliane-render.js - --out /tmp/ci-smoke.wav
+          test -s /tmp/ci-smoke.wav

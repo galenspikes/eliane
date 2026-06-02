@@ -2,7 +2,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { compile } = require("../core/compile");
+const { compile } = require("../engine");
 
 function usage() {
     console.error(

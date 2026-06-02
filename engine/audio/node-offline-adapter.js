@@ -3,48 +3,10 @@ const path = require("node:path");
 const vm = require("node:vm");
 const { OfflineAudioContext } = require("web-audio-engine");
 const WavDecoder = require("wav-decoder");
-
-function createNodeConstructors(context) {
-    function OscillatorNode(ctx, opts = {}) {
-        const node = ctx.createOscillator();
-        if (opts.type) node.type = opts.type;
-        if (opts.frequency != null) node.frequency.value = opts.frequency;
-        return node;
-    }
-
-    function GainNode(ctx, opts = {}) {
-        const node = ctx.createGain();
-        if (opts.gain != null) node.gain.value = opts.gain;
-        return node;
-    }
-
-    function BiquadFilterNode(ctx, opts = {}) {
-        const node = ctx.createBiquadFilter();
-        if (opts.type) node.type = opts.type;
-        if (opts.frequency != null) node.frequency.value = opts.frequency;
-        if (opts.Q != null) node.Q.value = opts.Q;
-        return node;
-    }
-
-    function DelayNode(ctx, opts = {}) {
-        const max = opts.maxDelayTime != null ? opts.maxDelayTime : 1;
-        const node = ctx.createDelay(max);
-        return node;
-    }
-
-    // web-audio-engine has no stereo panner node, fallback to passthrough gain.
-    function StereoPannerNode(ctx) {
-        return ctx.createGain();
-    }
-
-    return {
-        OscillatorNode,
-        GainNode,
-        BiquadFilterNode,
-        DelayNode,
-        StereoPannerNode
-    };
-}
+const { createNodeConstructors } = require("./node-constructors");
+const { createAudioHelpers } = require("../shared/audio-helpers");
+const { registerCoreUtilities } = require("../shared/core-utilities");
+const { loadFunctions } = require("../shared/load-shared");
 
 async function loadSampleBanks(context, repoRoot) {
     const sampleIndexPath = path.join(repoRoot, "samples", "samples.json");
@@ -67,90 +29,6 @@ async function loadSampleBanks(context, repoRoot) {
         banks.push(bank);
     }
     return banks;
-}
-
-function createHelpers(context, analyserLeft, analyserRight, variables, utilities, constructors) {
-    function pulseToSeconds(value, bpm) {
-        return (value * bpm) / 1000;
-    }
-
-    function createOSC(frequency, type) {
-        return new constructors.OscillatorNode(context, { type, frequency });
-    }
-
-    function createEnvelope(amplitude, attack, sustain, release, bpm) {
-        const envelope = new constructors.GainNode(context);
-        // replaced with constructor compatibility
-        envelope.gain.cancelScheduledValues(context.currentTime);
-        envelope.gain.setValueAtTime(0, context.currentTime);
-        envelope.gain.linearRampToValueAtTime(amplitude, context.currentTime + pulseToSeconds(attack, bpm));
-        envelope.gain.linearRampToValueAtTime(
-            amplitude,
-            context.currentTime + pulseToSeconds(attack, bpm) + pulseToSeconds(sustain, bpm)
-        );
-        envelope.gain.exponentialRampToValueAtTime(
-            0.0001,
-            context.currentTime + pulseToSeconds(attack, bpm) + pulseToSeconds(sustain, bpm) + pulseToSeconds(release, bpm)
-        );
-        envelope.gain.linearRampToValueAtTime(
-            0,
-            context.currentTime + pulseToSeconds(attack, bpm) + pulseToSeconds(sustain, bpm) + pulseToSeconds(release, bpm) + 0.01
-        );
-        return envelope;
-    }
-
-    function generateWhiteNoise(duration) {
-        const bufferSize = context.sampleRate * duration;
-        const buffer = context.createBuffer(1, bufferSize, context.sampleRate);
-        const output = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) {
-            output[i] = Math.random() * 2 - 1;
-        }
-        return buffer;
-    }
-
-    function ringMod(wave, frequency, duration) {
-        const ringModulator = new constructors.GainNode(context);
-        const waves = ["sine", "triangle", "square", "sawtooth"];
-        const modulator = createOSC(frequency, waves[wave]);
-        modulator.connect(ringModulator.gain);
-        modulator.start(context.currentTime);
-        modulator.stop(context.currentTime + duration);
-        return ringModulator;
-    }
-
-    function setPan(pan) {
-        return new constructors.StereoPannerNode(context, { pan });
-    }
-
-    function aZRotate({ min = 0, max = 10, integer = 1 }) {
-        if (min > max) {
-            throw new Error("invalid values for 'a_z_rotate', 'max' MUST be greater than 'min'");
-        }
-        if (integer < 0 || integer > 1 || integer - parseInt(integer) > 0) {
-            throw new Error("invalid 'integer' value for 'a_z_rotate', allowed values -> 0 (no) or 1 (yes)");
-        }
-        if (integer) {
-            variables.random = Math.floor(Math.random() * (max - min + 1)) + min;
-            return variables.random;
-        }
-        const n = Math.random() * (max - min) + min;
-        variables.random = Math.random() > 0.9 ? max : n;
-        return variables.random;
-    }
-
-    utilities.push({ name: "a_z_rotate", function: aZRotate });
-
-    return {
-        pulseToSeconds,
-        createOSC,
-        createEnvelope,
-        generateWhiteNoise,
-        ringMod,
-        setPan,
-        analyserLeft,
-        analyserRight
-    };
 }
 
 function estimateEventDurationSeconds(event, sampleBanks) {
@@ -193,12 +71,13 @@ async function createFunctionsRegistry(context, sampleBanks) {
     const analyserLeft = context.createGain();
     const analyserRight = context.createGain();
     const constructors = createNodeConstructors(context);
-    const helpers = createHelpers(context, analyserLeft, analyserRight, variables, utilities, constructors);
+    const helpers = createAudioHelpers({ context, constructors });
+    registerCoreUtilities({ variables, utilities });
 
     const runtime = vm.createContext({
         context,
-        analyserLeft: helpers.analyserLeft,
-        analyserRight: helpers.analyserRight,
+        analyserLeft,
+        analyserRight,
         pulseToSeconds: helpers.pulseToSeconds,
         createOSC: helpers.createOSC,
         createEnvelope: helpers.createEnvelope,
@@ -218,9 +97,7 @@ async function createFunctionsRegistry(context, sampleBanks) {
         StereoPannerNode: constructors.StereoPannerNode
     });
 
-    const sourcePath = path.join(__dirname, "..", "..", "js", "functions_register.js");
-    const source = fs.readFileSync(sourcePath, "utf8");
-    vm.runInContext(source, runtime, { filename: sourcePath });
+    loadFunctions(runtime);
     return runtime.functions;
 }
 

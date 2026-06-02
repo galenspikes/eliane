@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { compile } = require("../core/compile");
+const { compile } = require("../engine");
 
 test("compile returns sequence and timeline parity", () => {
     const source = `

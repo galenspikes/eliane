@@ -2,10 +2,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
-const WavEncoder = require("wav-encoder");
-const { compile } = require("../core/compile");
-const { planTimeline } = require("../core/runtime/plan-timeline");
-const { renderOfflineSequence } = require("../core/audio/node-offline-adapter");
+const { compile, planTimeline, renderOfflineSequence, encodeWav } = require("../engine");
 
 function usage() {
     console.error(
@@ -84,16 +81,8 @@ function readInput(inputArg) {
 }
 
 async function writeWaveFile(audioBuffer, outputPath) {
-    const channelData = [];
-    for (let i = 0; i < audioBuffer.numberOfChannels; i++) {
-        channelData.push(audioBuffer.getChannelData(i));
-    }
-
-    const wavData = await WavEncoder.encode({
-        sampleRate: audioBuffer.sampleRate,
-        channelData
-    });
-    fs.writeFileSync(outputPath, Buffer.from(wavData));
+    const wavData = await encodeWav(audioBuffer);
+    fs.writeFileSync(outputPath, wavData);
 }
 
 async function main() {
