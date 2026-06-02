@@ -62,6 +62,77 @@ echo 'pulse 60; simple_wave frequency: 220, sustain: 1, release: 1; wait 2;' | n
 - Browser-only UI behavior (meters, DOM feedback, play/stop buttons) is not part of headless rendering.
 - Stereo pan is currently treated as passthrough in Node (no spatial panner implementation in the selected backend), so rendered tone placement can differ from browser playback.
 
+## the `eliane` command
+
+The three CLIs are also reachable through a single dispatcher:
+
+```bash
+node cli/eliane.js compile path/to/piece.eliane
+node cli/eliane.js render  path/to/piece.eliane --out piece.wav
+node cli/eliane.js repl
+```
+
+(If installed/linked, the same commands are available as `eliane compile|render|repl`.)
+
+## REPL
+
+Live-code *éliane* from the terminal:
+
+```bash
+npm run repl
+```
+
+Type statements one per line — each is compiled immediately for feedback (a line that
+fails to compile is ignored so the buffer stays valid). Commands start with `:`
+
+```
+éliane> pulse 60;
+éliane> simple_wave frequency: 220, sustain: 1, release: 1;
+éliane> wait 1;
+éliane> :play                 # render the current script and play it
+éliane> :render out.wav       # write the current script to a WAV
+éliane> :show / :clear / :quit
+```
+
+Because Web Audio is browser-only, `:play` renders to a temp WAV and hands it to a system
+audio player (`ffplay`, `afplay`, `aplay`/`paplay`, or PowerShell). Override with the
+`ELIANE_PLAYER` environment variable; if no player is found it prints the rendered path.
+
+## use as a library
+
+The engine is embeddable in any Node program:
+
+```js
+const eliane = require("eliane"); // or require("./engine")
+
+const compiled = eliane.compile("pulse 60; simple_wave frequency: 220; wait 1;");
+console.log(compiled.event_count, compiled.timeline);
+
+const wav = await eliane.renderToWav("pulse 60; simple_wave frequency: 220; wait 1;");
+// -> a WAV Buffer you can write to disk or stream
+```
+
+Exports: `compile`, `buildTimeline`, `planTimeline`, `renderToBuffer`, `renderToWav`.
+
+## project layout
+
+```
+engine/   the language, instruments, Node renderer, and the library API
+ui/        the browser app (served from /ui/)
+cli/       compile / render / repl command-line tools
+samples/   WAV sample banks used by the renderer
+tests/     node:test suites
+```
+
+To run the browser version locally, serve the repo root and open `/ui/`:
+
+```bash
+python3 -m http.server   # then open http://localhost:8000/ui/
+```
+
+See `CLAUDE.md` for the architecture and the rule about the single-sourced shared scripts.
+Research about Éliane Radigue herself now lives in a separate `eliane-radigue` repository.
+
 ## what
 
 *éliane* is an environment for programming electronic music, whose main concern is to **separate the sound design from the sequencing**, allowing the creation of, for a lack of a better name, "scripted scores". At its very core it's just a **code based function sequencer** I developed with the aim of making my workflow a little more playful and inspiring.
