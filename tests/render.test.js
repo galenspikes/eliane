@@ -1,8 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const path = require("node:path");
-const { compile } = require("../core/compile");
-const { renderOfflineSequence } = require("../core/audio/node-offline-adapter");
+const { compile, renderOfflineSequence } = require("../engine");
 
 test("render creates offline audio buffer", async () => {
     const source = `

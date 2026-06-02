@@ -1,0 +1,50 @@
+/* AUDIO CONTEXT + UI METERS + HELPER WIRING */
+
+const context = new AudioContext(); //global audio context
+
+//meter stuff for UI
+const analyserLeft = context.createAnalyser(); //extract total amplitude from it
+analyserLeft.fftSize = 512; // size of the FFT "window" we snapshot
+const analyserRight = context.createAnalyser();
+analyserRight.fftSize = 512;
+
+/*
+    Audio helpers (pulseToSeconds, createOSC, createEnvelope, generateWhiteNoise,
+    ringMod, setPan) come from the shared engine factory so the browser and the
+    Node renderer share one implementation. The browser feeds it the native Web
+    Audio node constructors; the only difference between targets lives here.
+*/
+const { pulseToSeconds, createOSC, createEnvelope, generateWhiteNoise, ringMod, setPan } =
+    window.elianeAudioHelpers.createAudioHelpers({
+        context,
+        constructors: { OscillatorNode, GainNode, BiquadFilterNode, DelayNode, StereoPannerNode }
+    });
+
+// core (non sound) utilities, e.g. a_z_rotate, registered into the shared utilities array
+window.elianeCoreUtilities.registerCoreUtilities({ variables, utilities });
+
+//helper to calculate RMS amplitude for the meters
+function calculateRMS(data) {
+    let sum = 0;
+    for (let i = 0; i < data.length; i++) {
+        sum += data[i] * data[i]; //accumulate the squares of each sample
+    }
+    return Math.sqrt(sum / data.length);
+}
+
+/* this function will handle the UI meters */
+function updateAmplitudeDisplay() {
+    const bufferLength = analyserLeft.fftSize; //both are the same size
+    const leftChannelData = new Float32Array(bufferLength);
+    const rightChannelData = new Float32Array(bufferLength);
+    analyserLeft.getFloatTimeDomainData(leftChannelData);
+    analyserRight.getFloatTimeDomainData(rightChannelData);
+
+    const leftAmplitude = Math.floor(calculateRMS(leftChannelData) * 10);
+    const rightAmplitude = Math.floor(calculateRMS(rightChannelData) * 10);
+
+    metersLeft.forEach((meter, i) => (meter.className = i < leftAmplitude ? "visible" : ""));
+    metersRight.forEach((meter, i) => (meter.className = i < rightAmplitude ? "visible" : ""));
+    requestAnimationFrame(updateAmplitudeDisplay);
+}
+updateAmplitudeDisplay(); //go! go!! go!!!
