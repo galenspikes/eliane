@@ -2779,6 +2779,118 @@ function odysseyVoice(nextEvent,{frequency = 110, frequencytwo = 0, detune = 8, 
     }
 }
 
+/*
+ overtone_drone
+    A sustained drone built the way Éliane Radigue's sources describe her sound:
+    a fixed, deliberately understated fundamental whose natural harmonics carry
+    the music, with each partial voiced as a PAIR of sines a few cents apart so
+    they beat against each other ("when held, these 'out of tune' pitches produce
+    patterns of interference, or beats, that can sound like a distinct note" —
+    IRCAM workcourse on Occam Delta XV). Beating comes from the detuning, not from
+    vibrato/glissando, matching her avoidance of gestural pitch-writing.
+
+    frequency: the fixed fundamental in hertz (a number greater than 0)
+    partials: how many harmonics to stack, 1..32 (integer)
+    detune: micro-detuning within each beating pair, in cents (>= 0); small values
+        (a few cents) give the slow shimmer, larger values beat faster
+    tilt: overtone roll-off exponent; partial gain ~ 1 / harmonic^tilt (>= 0)
+    fundamental: level of the 1st partial, 0..1; kept low so overtones dominate
+        ("if the fundamental is played too insistently, it ... wipes out the whole
+        filigreed world")
+    attack/sustain/release: envelope times as multiples of the CURRENT bpm (>= 0)
+    amplitude: overall level, 0..1 (defaults low — her music lives pianissimo–piano)
+    pan: stereo position, -1..1
+    delaytime: delay time as a multiple of the bpm (0 = no delay)
+    feedback: delay feedback, 0..0.9
+ */
+function overtoneDrone(nextEvent, {frequency = 55, partials = 8, detune = 5, tilt = 1, fundamental = 0.4, attack = 0, sustain = 8, release = 4, amplitude = 0.5, pan = 0, delaytime = 0, feedback = 0.5}, bpm){
+    // initial validations
+    if(frequency <= 0){
+        throw new Error("'frequency' value for 'overtone_drone' MUST be greater than 0");
+    }
+    if(partials < 1 || partials > 32 || partials - parseInt(partials) > 0){
+        throw new Error("'partials' value for 'overtone_drone' MUST be an integer between 1 and 32");
+    }
+    if(detune < 0){
+        throw new Error("'detune' value for 'overtone_drone' MUST be greater or equal to 0");
+    }
+    if(tilt < 0){
+        throw new Error("'tilt' value for 'overtone_drone' MUST be greater or equal to 0");
+    }
+    if(fundamental < 0 || fundamental > 1){
+        throw new Error("'fundamental' value for 'overtone_drone' MUST be between 0 and 1");
+    }
+    if(attack < 0){
+        throw new Error("'attack' value for 'overtone_drone' MUST be greater or equal to 0");
+    }
+    if(sustain < 0){
+        throw new Error("'sustain' value for 'overtone_drone' MUST be greater or equal to 0");
+    }
+    if(release < 0){
+        throw new Error("'release' value for 'overtone_drone' MUST be greater or equal to 0");
+    }
+    if(amplitude < 0 || amplitude > 1){
+        throw new Error("'amplitude' value for 'overtone_drone' MUST be between 0 and 1");
+    }
+    if(pan < -1 || pan > 1){
+        throw new Error("'pan' value for 'overtone_drone' MUST be between -1 and 1");
+    }
+    if(delaytime < 0){
+        throw new Error("'delaytime' value for 'overtone_drone' MUST be greater or equal to 0");
+    }
+
+    const env = createEnvelope(amplitude,attack,sustain,release,bpm);//master envelope (applies amplitude)
+
+    const panner = setPan(pan);//panner
+    const splitter = context.createChannelSplitter(2);//split the signal in two channels
+    panner.connect(splitter);
+    splitter.connect(analyserLeft,0);//left
+    splitter.connect(analyserRight,1);//right
+
+    //stack --> envelope --> panner --> destination (stereo output)
+    env.connect(panner).connect(context.destination);
+
+    if(delaytime){//optional delay, same scheme as the other instruments
+        if(feedback < 0 || feedback > 0.9){
+            throw new Error("'feedback' value for 'overtone_drone' MUST be between 0 and 0.9");
+        }
+        const delay = new DelayNode(context, { maxDelayTime : pulseToSeconds(delaytime,bpm) });
+        delay.delayTime.value = pulseToSeconds(delaytime,bpm);
+        const feedBack = new GainNode(context, { gain : amplitude * feedback });
+        env.connect(delay).connect(feedBack).connect(delay);
+        feedBack.connect(panner).connect(context.destination);
+    }
+
+    //per-partial weights: 1/h^tilt, with the fundamental held back
+    const weights = [];
+    let total = 0;
+    for(let h = 1; h <= partials; h++){
+        const w = (h === 1 ? fundamental : 1) / Math.pow(h, tilt);
+        weights.push(w);
+        total += w;
+    }
+
+    const stopAt = context.currentTime + pulseToSeconds(attack,bpm) + pulseToSeconds(sustain,bpm) + pulseToSeconds(release,bpm);
+    const spread = Math.pow(2, (detune / 2) / 1200);//half the cents up, half down
+
+    for(let h = 1; h <= partials; h++){
+        const base = frequency * h;//natural harmonic
+        const pairGain = (total > 0 ? weights[h - 1] / total : 0) / 2;//normalized, split across the pair
+        //two sines a few cents apart -> beating
+        [base * spread, base / spread].forEach((f) => {
+            const osc = createOSC(f, "sine");
+            const gain = new GainNode(context, { gain : pairGain });
+            osc.connect(gain).connect(env);
+            osc.start(context.currentTime);
+            osc.stop(stopAt);
+        });
+    }
+
+    if(nextEvent){
+        nextFunction(nextEvent);
+    }
+}
+
 functions = {
     sillyTestSynth,
     simpleWave,
@@ -2802,5 +2914,6 @@ functions = {
     loopSample,
     loopSampleLfo,
     slideSample,
-    odysseyVoice
+    odysseyVoice,
+    overtoneDrone
 };//we add all the functions to the global register
