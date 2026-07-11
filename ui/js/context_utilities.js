@@ -41,8 +41,9 @@ const { pulseToSeconds, createOSC, createEnvelope, generateWhiteNoise, ringMod, 
         constructors: { OscillatorNode, GainNode, BiquadFilterNode, DelayNode, StereoPannerNode }
     });
 
-// core (non sound) utilities, e.g. a_z_rotate, registered into the shared utilities array
-window.elianeCoreUtilities.registerCoreUtilities({ variables, utilities });
+// core (non sound) utilities, e.g. a_z_rotate, registered into the shared utilities array;
+// getVariables reads the live binding because the interpreter rebinds `variables` per compile
+window.elianeCoreUtilities.registerCoreUtilities({ utilities, getVariables: () => variables });
 
 //helper to calculate RMS amplitude for the meters
 function calculateRMS(data) {
