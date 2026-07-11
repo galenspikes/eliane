@@ -45,6 +45,10 @@ editor takes the left of the screen; the panel on the right is the studio:
   you get, real stereo pan included. If a piece is playing it is stopped first.
   (Heads-up: `simple_sequence` schedules its sub-events with real-time timers, so it
   doesn't survive offline rendering yet — same limitation as the Node renderer.)
+- the **volume** slider is the master monitoring level, and a safety **limiter**
+  always sits after it — éliane's instruments can easily stack up loud, and your ears
+  matter more than dynamics purity. Both are monitoring-only: renders are the
+  unprocessed signal, so keep your amplitudes sane.
 - the **meters** show the left/right output levels.
 - **+ / −** (top left) change the editor's font size.
 

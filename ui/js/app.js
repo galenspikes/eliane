@@ -54,6 +54,12 @@ function updatePositionDisplay(){
 }
 updatePositionDisplay();
 
+/* master volume: squared taper for a natural feel, smoothed to avoid zipper noise */
+volumeSlider.addEventListener("input", () => {
+    const level = volumeSlider.value / 100;
+    masterVolume.gain.setTargetAtTime(level * level, context.currentTime, 0.02);
+});
+
 /* saved scores: named drafts kept in localStorage (the browser is a studio, not a scratchpad) */
 
 const SCORES_STORAGE_KEY = "eliane.scores";

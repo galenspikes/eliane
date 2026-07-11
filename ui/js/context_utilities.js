@@ -2,6 +2,27 @@
 
 const context = new AudioContext(); //global audio context
 
+/*
+    Master output chain (monitoring safety, "be careful with your ears"):
+    everything the instruments send to `context.destination` actually flows
+    masterVolume --> masterLimiter --> the speakers. The instruments stay
+    untouched — they keep connecting to `context.destination` — because we
+    shadow the instance's `destination` property so it points at the chain's
+    input. The limiter and volume are monitoring-only: offline renders
+    (browser render button, Node renderer) stay unprocessed signal.
+*/
+const hardwareDestination = context.destination;
+const masterVolume = new GainNode(context, { gain : 1 });
+const masterLimiter = new DynamicsCompressorNode(context, {
+    threshold : -3, //dB where limiting starts
+    knee : 0,
+    ratio : 20, //essentially a brick wall
+    attack : 0.003,
+    release : 0.25
+});
+masterVolume.connect(masterLimiter).connect(hardwareDestination);
+Object.defineProperty(context, "destination", { value : masterVolume, configurable : true });
+
 //meter stuff for UI
 const analyserLeft = context.createAnalyser(); //extract total amplitude from it
 analyserLeft.fftSize = 512; // size of the FFT "window" we snapshot

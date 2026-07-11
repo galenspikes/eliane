@@ -42,6 +42,8 @@ item — but these two personas set the priorities.)
   score drafts, so the browser is a studio and not a scratchpad that forgets.*
 - **C6 — My own instruments.** *As a composer, I can register my own instrument
   functions (or replace all of them) without forking the UI or the engine.*
+- **C7 — Scores are shareable.** *As a composer (or teacher), I can send a piece as
+  a link that opens éliane with the score already in the editor.*
 
 ### the performer
 
@@ -83,6 +85,9 @@ Make the browser UI trustworthy as an instrument, not just a demo page.
 | ✅ | Playback position indicator driven by the timeline (bar + elapsed/total + event counter) | P4 | E1, E8 |
 | ✅ | Save/load named scores in localStorage (file export/import still ⬜) | C5 | E8 |
 | ✅ | Keyboard shortcuts: ctrl/cmd+enter plays (and restarts), esc stops | P1, P2 | E8 |
+| ✅ | Master volume + safety limiter on the monitoring path (renders stay unprocessed) | C2, P2 | E5, E8 |
+| ⬜ | REPL `:load <file>` / `:save <file>` so terminal sketches are keepable too | C5 | E8 |
+| ⬜ | More bundled examples in a UI dropdown (there is exactly one today) | C2 | E7, E8 |
 | ⬜ | Stop behavior options: hard stop vs. let-ring (current behavior lets scheduled audio ring out — keep it, name it) | P2 | E5, E8 |
 | 💭 | "On deck" script slot for transitions between pieces | P5 | E8 |
 
@@ -107,7 +112,9 @@ discipline (E4) and land with interpreter tests first.
 | status | item | stories | ethos |
 |---|---|---|---|
 | 💭 | Look-ahead scheduling: give instruments a scheduled `when` (audio-clock time) instead of "now". Requires evolving the instrument convention — an explicit, ethos-reviewed change to `functions_register.js` | C1, P3 | E1, E3 |
-| 💭 | Replace/repair the unmaintained `web-audio-engine` Node backend (real stereo pan; C4's parity promise) | C4 | E4 |
+| ✅ | Render WAV from the browser: OfflineAudioContext suspend/resume dispatch, shared render-plan + wav-encode modules, real stereo pan | C4, C2 | E1, E4, E8 |
+| ⬜ | Make `simple_sequence` sub-events land in offline renders (they use real-time timers today, in Node and browser alike) | C4 | E1, E4 |
+| 💭 | Replace/repair the unmaintained `web-audio-engine` Node backend (lower priority now that the browser renders with real pan) | C4 | E4 |
 | ⬜ | Cross-browser behavior test page for the known synthesis inconsistencies | C1 | E4, E5 |
 | 💭 | The old SuperCollider-as-engine idea: revisit only if Web Audio parity proves impossible | C4 | E6 (honesty about limits) |
 
@@ -118,6 +125,8 @@ discipline (E4) and land with interpreter tests first.
 | ⬜ | First-class instrument registration API for library users (document + test the extension path) | C6 | E3, E7 |
 | ⬜ | Integrate/link the example-scores corpus ([construye-un-castillo](https://github.com/jgms/construye-un-castillo)) into the UI examples | C2 | E7, E8 |
 | ⬜ | Publishable docs site (the README is already the manual; give it a home) | all | E5, E7 |
+| ⬜ | Share a score as a URL (encode the score in the location hash; no backend) | C7 | E7, E8 |
+| ⬜ | Finish the Radigue research hand-off: create `eliane-radigue`, run `scripts/extract-research.sh`, slim this repo | — | E6 |
 
 ## how to use this document
 

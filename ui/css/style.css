@@ -111,6 +111,13 @@ textarea{
     text-align:right;
     min-height:1.2em;
 }
+.master input{
+    display:block;
+    width:100%;
+    accent-color:#0f0;
+    background-color:transparent;
+    cursor:pointer;
+}
 .scores select{
     -webkit-appearance:none;
     appearance:none;
