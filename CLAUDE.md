@@ -7,7 +7,8 @@ Guidance for working in this repository.
 **éliane** is a code-based function sequencer for electronic music: a tiny language
 whose statements schedule instrument function calls. This repo is the **engine** —
 the language, the instruments, the browser UI, the CLIs, and an embeddable library.
-(The Éliane Radigue research corpus lives in a separate `eliane-radigue` repo.)
+(The Éliane Radigue research corpus is being handed off to a separate `eliane-radigue`
+repo — `scripts/extract-research.sh` prepares the split; it currently still lives in `research/`.)
 
 ## Layout
 
