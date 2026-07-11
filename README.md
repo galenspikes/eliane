@@ -131,6 +131,8 @@ python3 -m http.server   # then open http://localhost:8000/ui/
 ```
 
 See `CLAUDE.md` for the architecture and the rule about the single-sourced shared scripts.
+The project's ethic is formalized in [`ETHOS.md`](./ETHOS.md), and [`ROADMAP.md`](./ROADMAP.md)
+traces planned work back to user stories and to that ethic.
 Research about Éliane Radigue herself now lives in a separate `eliane-radigue` repository.
 
 ## what

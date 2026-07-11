@@ -26,7 +26,7 @@ engine/                 # the engine — consumable independently of the browser
   audio/
     node-offline-adapter.js # offline render via web-audio-engine
     node-constructors.js    # web-audio-engine node shims
-  runtime/browser-runtime.js # browser setTimeout scheduler
+  runtime/browser-runtime.js # drift-correcting playback scheduler (UMD: Node + window)
 ui/                     # browser app glue (non-engine)
   index.html            # loads engine/shared scripts + ui/js via <script>
   js/                   # globals, context_utilities (audio init + meters), compile-browser, examples, app
@@ -36,6 +36,8 @@ cli/
   eliane-compile.js, eliane-render.js, eliane-repl.js
 samples/                # WAV sample banks (needed by the Node renderer + playSample)
 tests/                  # node:test
+ETHOS.md                # the project ethic, as numbered principles (E1-E8)
+ROADMAP.md              # user stories + phased roadmap; items cite ethos principles
 ```
 
 ## The one rule that matters
