@@ -111,6 +111,44 @@ textarea{
     text-align:right;
     min-height:1.2em;
 }
+.scores select{
+    -webkit-appearance:none;
+    appearance:none;
+    display:block;
+    width:100%;
+    background-color:transparent;
+    border:1px dashed #eee;
+    border-radius:0;
+    color:#ddd;
+    padding:8px 6px;
+    font-family:monospace;
+    cursor:pointer;
+}
+.scores select option{
+    background-color:#111;
+}
+.score-actions{
+    display:flex;
+    justify-content: space-between;
+    margin-top:8px;
+}
+.score-actions button{
+    -webkit-appearance:none;
+    appearance:none;
+    display:block;
+    background-color:transparent;
+    border:1px solid white;
+    color:white;
+    border-radius:6px;
+    width:45%;
+    padding:8px 0;
+    font-family:monospace;
+    cursor:pointer;
+    transition: background-color 0.5s;
+}
+.score-actions button:hover{
+    background-color:#222;
+}
 .meters{
     display: flex;
     justify-content: space-between;

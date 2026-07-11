@@ -81,7 +81,7 @@ Make the browser UI trustworthy as an instrument, not just a demo page.
 | status | item | stories | ethos |
 |---|---|---|---|
 | ✅ | Playback position indicator driven by the timeline (bar + elapsed/total + event counter) | P4 | E1, E8 |
-| ⬜ | Save/load named scores (localStorage first; file export/import second) | C5 | E8 |
+| ✅ | Save/load named scores in localStorage (file export/import still ⬜) | C5 | E8 |
 | ✅ | Keyboard shortcuts: ctrl/cmd+enter plays (and restarts), esc stops | P1, P2 | E8 |
 | ⬜ | Stop behavior options: hard stop vs. let-ring (current behavior lets scheduled audio ring out — keep it, name it) | P2 | E5, E8 |
 | 💭 | "On deck" script slot for transitions between pieces | P5 | E8 |

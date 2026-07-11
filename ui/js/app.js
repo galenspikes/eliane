@@ -54,6 +54,76 @@ function updatePositionDisplay(){
 }
 updatePositionDisplay();
 
+/* saved scores: named drafts kept in localStorage (the browser is a studio, not a scratchpad) */
+
+const SCORES_STORAGE_KEY = "eliane.scores";
+
+function loadSavedScores(){
+    try{
+        return JSON.parse(localStorage.getItem(SCORES_STORAGE_KEY)) || {};
+    }catch{
+        return {};
+    }
+}
+
+function persistSavedScores(scores){
+    try{
+        localStorage.setItem(SCORES_STORAGE_KEY, JSON.stringify(scores));
+        return true;
+    }catch{
+        reportError("couldn't save: this browser is blocking local storage.");
+        return false;
+    }
+}
+
+function refreshScoreList(selectedName){
+    const scores = loadSavedScores();
+    scoreSelect.innerHTML = '<option value="">saved scores…</option>';
+    Object.keys(scores).sort().forEach((name) => {
+        const option = document.createElement("option");
+        option.value = name;
+        option.innerText = name;
+        scoreSelect.appendChild(option);
+    });
+    scoreSelect.value = selectedName || "";
+}
+
+saveScoreButton.addEventListener("click", () => {
+    const name = (window.prompt("name this score:", scoreSelect.value) || "").trim();
+    if(!name){
+        return;
+    }
+    const scores = loadSavedScores();
+    if(scores[name] && name !== scoreSelect.value && !window.confirm(`'${name}' already exists, overwrite it?`)){
+        return;
+    }
+    scores[name] = { code: textArea.value, saved_at: new Date().toISOString() };
+    if(persistSavedScores(scores)){
+        refreshScoreList(name);
+    }
+});
+
+scoreSelect.addEventListener("change", () => {
+    const saved = loadSavedScores()[scoreSelect.value];
+    if(saved){
+        textArea.value = saved.code;
+    }
+});
+
+deleteScoreButton.addEventListener("click", () => {
+    const name = scoreSelect.value;
+    if(!name || !window.confirm(`delete '${name}'?`)){
+        return;
+    }
+    const scores = loadSavedScores();
+    delete scores[name];
+    if(persistSavedScores(scores)){
+        refreshScoreList("");
+    }
+});
+
+refreshScoreList("");
+
 /* keyboard transport: ctrl/cmd+enter --> play, esc --> stop */
 document.addEventListener("keydown", (event) => {
     if((event.ctrlKey || event.metaKey) && event.key === "Enter"){
