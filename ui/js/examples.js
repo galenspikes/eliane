@@ -1,5 +1,7 @@
 let examples = [
-   `pulse 160;
+{
+   name : "little castle (fm)",
+   code : `pulse 160;
 
 # voices
 a = [390,420,390,435];
@@ -149,4 +151,67 @@ repeat 8{
    depthone = depthone * 1.35;
    depthtwo = depthtwo * 1.35;
 }`
+},
+
+{
+   name : "odyssey: sci-fi bass",
+   code : `pulse 120;
+
+# a duophonic bass with sample & hold burbling the filter
+repeat 4{
+   odyssey_voice frequency: 55, frequencytwo: 82.5, detune: 9, sustain: 2, sustainlevel: 0.5, cutoff: 500, q: 8, shrate: 12, shdepth: 350, drive: 0.4, amplitude: 0.6;
+   wait 4;
+}`
+},
+{
+   name : "odyssey: acid line",
+   code : `pulse 130;
+
+# gliding line, the filter contour opens a random amount on every note
+notes = [55,55,110,65.41,49,55,82.41,73.42];
+i = 0;
+
+repeat 16{
+   a_z_rotate min: 3, max: 6;
+   odyssey_voice frequency: notes[i], glide: 0.08, glidefrom: 40, wavetwo: 0, detune: 6, attack: 0.01, decay: 0.15, sustain: 0.1, sustainlevel: 0.4, release: 0.1, cutoff: 300, contour: random, q: 7, drive: 0.5, amplitude: 0.6;
+   i = i + 1;
+   if i == 8{
+      i = 0;
+   }
+   wait 0.5;
+}`
+},
+{
+   name : "odyssey: trill duet",
+   code : `pulse 60;
+
+# two square voices trilling at different speeds (square LFO on pitch)
+odyssey_voice frequency: 392, frequencytwo: 588, waveone: 1, wavetwo: 1, attack: 0.5, sustain: 2.5, sustainlevel: 0.8, release: 1, cutoff: 1800, contour: 1, q: 2, lforate: 5.5, lfowave: 1, lfopitch: 200, amplitude: 0.35, pan: -0.5;
+wait 2;
+odyssey_voice frequency: 294, frequencytwo: 441, waveone: 1, wavetwo: 1, attack: 0.5, sustain: 3, sustainlevel: 0.8, release: 1.5, cutoff: 1500, contour: 1, q: 2, lforate: 7, lfowave: 1, lfopitch: 200, amplitude: 0.35, pan: 0.5;
+wait 4;`
+},
+{
+   name : "odyssey: ring bells",
+   code : `pulse 90;
+
+# ring modulation of two inharmonic squares, bell shaped envelope, a little delay
+repeat 6{
+   a_z_rotate min: 220, max: 880, integer: 0;
+   f = random;
+   ftwo = f * 1.416;
+   odyssey_voice frequency: f, frequencytwo: ftwo, mix: 0.15, ringmod: 1, waveone: 1, wavetwo: 1, attack: 0.01, decay: 1, sustain: 0, sustainlevel: 0.05, release: 1.5, cutoff: 5000, contour: 0, q: 1, amplitude: 0.35, delaytime: 0.66, feedback: 0.4;
+   wait 1;
+}`
+},
+{
+   name : "beating drone",
+   code : `pulse 60;
+
+# voices a few tenths of a hertz apart: the music is in the beating
+# (for the long-form version of this idea, explore seven_fm)
+odyssey_voice frequency: 110, frequencytwo: 110.4, detune: 0, wavetwo: 0, attack: 4, decay: 0, sustain: 8, sustainlevel: 1, release: 6, cutoff: 700, contour: 0, q: 1, amplitude: 0.3, pan: -0.2;
+odyssey_voice frequency: 164.8, frequencytwo: 165.3, detune: 0, wavetwo: 0, attack: 6, decay: 0, sustain: 6, sustainlevel: 1, release: 6, cutoff: 600, contour: 0, q: 1, amplitude: 0.22, pan: 0.2;
+wait 18;`
+}
 ]

@@ -65,6 +65,23 @@ textarea{
     margin-top:10px;
 }
 
+.info .example-select{
+    -webkit-appearance:none;
+    appearance:none;
+    display:block;
+    width:100%;
+    margin-top:10px;
+    background-color:transparent;
+    border:1px dashed #eee;
+    border-radius:0;
+    color:#ddd;
+    padding:6px;
+    font-family:monospace;
+    cursor:pointer;
+}
+.info .example-select option{
+    background-color:#111;
+}
 .info p{
     text-align:left;
     padding-top:10px;

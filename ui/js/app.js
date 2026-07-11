@@ -175,9 +175,20 @@ async function renderToFile(){
     rendering = false;
 }
 
-let example = examples[0];
+/* bundled examples: populate the dropdown, load on selection */
+examples.forEach((example, index) => {
+    const option = document.createElement("option");
+    option.value = index;
+    option.innerText = example.name;
+    exampleSelect.appendChild(option);
+});
 
-textArea.value = example;
+exampleSelect.addEventListener("change", () => {
+    textArea.value = examples[exampleSelect.value].code;
+    scoreSelect.value = "";//an example is not a saved score
+});
+
+textArea.value = examples[0].code;
 
 playButton.addEventListener("click", startPlaying);
 

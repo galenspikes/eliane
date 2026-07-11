@@ -12,6 +12,7 @@ const zoomButtons = document.querySelectorAll(".font-size button");
 const positionBar = document.querySelector(".position-bar div");
 const positionReadout = document.querySelector(".position-readout");
 const volumeSlider = document.querySelector(".master .volume");
+const exampleSelect = document.querySelector(".example-select");
 const scoreSelect = document.querySelector(".score-select");
 const saveScoreButton = document.querySelector(".score-actions .save");
 const deleteScoreButton = document.querySelector(".score-actions .delete");

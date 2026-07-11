@@ -29,6 +29,8 @@ Although I made *éliane* to address **my very own creative needs**, I decided t
 Serve the repo root and open `/ui/` (see *project layout* below for a one-liner). The
 editor takes the left of the screen; the panel on the right is the studio:
 
+- the **examples dropdown** (under the docs link) loads a bundled example score into
+  the editor — the fastest way to hear what the instruments can do.
 - **play** compiles the editor's score and starts it. Pressing play while a piece is
   already running cleanly replaces the run — tweak a number, play again. Shortcut:
   **ctrl/cmd + enter**.
