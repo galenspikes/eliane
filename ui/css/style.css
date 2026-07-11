@@ -85,9 +85,9 @@ textarea{
     border:2px solid white;
     color:white;
     border-radius:10px;
-    width:45%;
+    width:30%;
     padding:20px 0;
-    font-family:monospace; 
+    font-family:monospace;
     cursor:pointer;
     transition: background-color 0.5s;
 }

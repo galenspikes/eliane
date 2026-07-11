@@ -40,6 +40,11 @@ editor takes the left of the screen; the panel on the right is the studio:
   content under a name, load it back from the dropdown, delete it when it has served.
   Drafts survive page reloads but live only in that browser — file export/import is on
   the roadmap.
+- **render** bounces the score straight to a WAV download, faster than realtime,
+  using the same Web Audio engine you just auditioned it on — what you heard is what
+  you get, real stereo pan included. If a piece is playing it is stopped first.
+  (Heads-up: `simple_sequence` schedules its sub-events with real-time timers, so it
+  doesn't survive offline rendering yet — same limitation as the Node renderer.)
 - the **meters** show the left/right output levels.
 - **+ / −** (top left) change the editor's font size.
 
@@ -714,7 +719,8 @@ echo 'pulse 60; simple_wave frequency: 220, sustain: 1, release: 1; wait 2;' | n
 
 - The headless renderer uses an offline Node audio backend and schedules events by absolute timeline position.
 - Browser-only UI behavior (meters, DOM feedback, play/stop buttons) is not part of headless rendering.
-- Stereo pan is currently treated as passthrough in Node (no spatial panner implementation in the selected backend), so rendered tone placement can differ from browser playback.
+- Stereo pan is currently treated as passthrough in Node (no spatial panner implementation in the selected backend), so rendered tone placement can differ from browser playback. The browser's **render** button doesn't have this limitation — it renders with the browser's own Web Audio engine.
+- `simple_sequence` schedules its sub-events with real-time timers, so those sub-events don't land correctly in offline renders (Node or browser).
 
 ## the `eliane` command
 

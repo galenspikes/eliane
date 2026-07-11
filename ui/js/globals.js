@@ -4,6 +4,7 @@
 const textArea = document.querySelector("textarea");
 const playButton = document.querySelector(".play");
 const stopButton = document.querySelector(".stop");
+const renderButton = document.querySelector(".render");
 const metersLeft = document.querySelectorAll(".meter:first-child div");
 const metersRight = document.querySelectorAll(".meter:last-child div");
 const errorLog = document.querySelector(".info p");

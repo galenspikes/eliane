@@ -135,6 +135,40 @@ document.addEventListener("keydown", (event) => {
     }
 });
 
+/* offline render: bounce the score to a WAV download */
+
+let rendering = false;
+
+async function renderToFile(){
+    if(rendering){
+        return;
+    }
+    rendering = true;
+    stopPlaying();//rendering recompiles the shared sequence, so a running piece must yield
+    errorLog.classList.remove("error");
+    errorLog.innerText = "rendering…";
+    renderButton.disabled = true;
+    try{
+        const rendered = await renderScoreOffline(textArea.value);
+        const wav = window.elianeWavEncode.encodeWavArrayBuffer(rendered);
+        const blob = new Blob([wav], { type : "audio/wav" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = (scoreSelect.value || "eliane") + ".wav";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);//let the download claim the blob first
+        errorLog.innerText = `rendered ${formatClock(rendered.duration * 1000)} to ${link.download}`;
+    }catch(error){
+        errorLog.classList.add("error");
+        let errorSplit = error.toString().split(":");
+        let errorMsg = errorSplit[1] ? errorSplit[1].trim() + ( errorSplit[2] ? `:${errorSplit[2]}` : "" ) : error.toString();
+        errorLog.innerText = errorMsg;
+    }
+    renderButton.disabled = false;
+    rendering = false;
+}
+
 let example = examples[0];
 
 textArea.value = example;
@@ -142,6 +176,8 @@ textArea.value = example;
 playButton.addEventListener("click", startPlaying);
 
 stopButton.addEventListener("click", stopPlaying);
+
+renderButton.addEventListener("click", renderToFile);
 
 let fontSize = 1.2;
 zoomButtons.forEach((button,i) => {

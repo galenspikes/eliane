@@ -33,6 +33,8 @@ module.exports = [
             "engine/shared/timeline.js",
             "engine/shared/audio-helpers.js",
             "engine/shared/core-utilities.js",
+            "engine/shared/render-plan.js",
+            "engine/shared/wav-encode.js",
             "engine/runtime/browser-runtime.js"
         ],
         languageOptions: {
