@@ -29,7 +29,12 @@ module.exports = [
     },
     {
         // UMD shared modules guard module/window with typeof — allow both worlds
-        files: ["engine/shared/timeline.js", "engine/shared/audio-helpers.js", "engine/shared/core-utilities.js"],
+        files: [
+            "engine/shared/timeline.js",
+            "engine/shared/audio-helpers.js",
+            "engine/shared/core-utilities.js",
+            "engine/runtime/browser-runtime.js"
+        ],
         languageOptions: {
             ecmaVersion: 2022,
             sourceType: "script",
@@ -40,7 +45,6 @@ module.exports = [
         // Browser global scripts + vm/script-loaded shared files use ambient globals
         files: [
             "ui/js/**/*.js",
-            "engine/runtime/browser-runtime.js",
             "engine/shared/interpreter.js",
             "engine/shared/functions_register.js"
         ],

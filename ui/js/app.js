@@ -17,10 +17,13 @@ function startPlaying(){
 }
 
 function stopPlaying(){
-    let test = setTimeout(() => {},1);//the cleanest hack in the history of the interwebz!!! ..blame audio context's resume/suspend antics
+    runtime.stop();//halts the sequence: the runtime owns and clears its own timers
 
+    //some instruments schedule their own timeouts outside the runtime (e.g. simple_sequence),
+    //so we keep the global sweep as a fallback until they go through the scheduler too
+    let test = setTimeout(() => {},1);
     for(let i = 0; i <= test; i++){
-        clearTimeout(i);//oh yes =)
+        clearTimeout(i);
     }
 }
 
