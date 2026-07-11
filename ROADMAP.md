@@ -44,6 +44,9 @@ item — but these two personas set the priorities.)
   functions (or replace all of them) without forking the UI or the engine.*
 - **C7 — Scores are shareable.** *As a composer (or teacher), I can send a piece as
   a link that opens éliane with the score already in the editor.*
+- **C8 — Voices with character.** *As a composer, I want instrument voices with
+  analog-style behavior — real ADSR decay and sustain levels, resonant filter
+  movement, sample & hold, saturation — so patches feel alive rather than clinical.*
 
 ### the performer
 
@@ -106,6 +109,20 @@ the E2 smallness test: concept-cost weighed explicitly, syntax stays teachable.
 Changes here touch `engine/shared/interpreter.js`. That file is deliberately
 kept verbatim across browser/Node — language work must preserve that loading
 discipline (E4) and land with interpreter tests first.
+
+### ongoing — the instruments
+
+Voice craft never finishes; it runs alongside every phase. New instruments are
+**added** to the register (the documented extension path) — existing bodies stay
+verbatim.
+
+| status | item | stories | ethos |
+|---|---|---|---|
+| ✅ | `odyssey_voice`: ARP Odyssey style duophonic voice — exponential ADSR with sustain level, 12dB resonant filter + contour, S&H, LFO, ring mod, noise, drive | C8 | E3, E8 |
+| ⬜ | Pulse width + PWM oscillator (two-saw or PeriodicWave trick — Web Audio has no native pulse) | C8 | E3, E8 |
+| ⬜ | A 24dB/octave ladder-style option (cascaded biquads) for later-Odyssey/2500 filter territory | C8 | E8 |
+| ⬜ | Pink noise alongside the white noise helper | C8 | E8 |
+| 💭 | An ARP 2500-flavored long-form drone voice beyond `seven_fm` (the namesake's actual instrument; the research corpus documents her patching practice) | C8, C1 | E6, E8 |
 
 ### phase 3 — deeper time & parity
 

@@ -331,6 +331,64 @@ Parameters:
 - **delaytime:** a number greater or equal to 0 representing the delay time as a multiple of the BPM, when 0, there's no delay. Default: 0.
 - **feedback:** a number between 0 and 0.9 to control the delay's feedback. Default: 0.5.
 
+### odyssey_voice
+
+An [ARP Odyssey](https://en.wikipedia.org/wiki/ARP_Odyssey) inspired duophonic voice —
+two oscillators (sawtooth or square) with detune and portamento, a resonant low pass
+filter with an ADSR contour, **sample & hold** on the cutoff, an LFO routable to pitch
+and filter, ring modulation, a noise mix and a soft clip drive. The amplitude envelope
+is a real exponential ADSR with a decay stage and a **sustain level**, unlike the other
+instruments' hold-shaped envelopes. A lucky bit of history: the white face MkI's 4023
+filter was a 2-pole 12dB/octave design — exactly what a Web Audio biquad is, so the
+filter here is architecturally the real thing. (Not modeled: pulse width/PWM and hard
+sync, which Web Audio has no native oscillators for; and later Odysseys' 24dB filter.
+Éliane Radigue's own ARP was the 2500 modular, by the way — for that territory, start
+with `seven_fm`.)
+
+A little patch to get going:
+
+```
+pulse 120;
+
+# a duophonic sci-fi bass with sample & hold burble
+repeat 4{
+   odyssey_voice frequency: 55, frequencytwo: 82.5, detune: 9, mix: 0.5, sustain: 2, sustainlevel: 0.5, cutoff: 500, q: 8, shrate: 12, shdepth: 350, drive: 0.4, amplitude: 0.6;
+   wait 4;
+}
+```
+
+Parameters:
+
+- **frequency:** a number greater than 0 representing the frequency of the first oscillator in hertz. Default: 110.
+- **frequencytwo:** a number greater or equal to 0 representing the frequency of the second oscillator in hertz; when 0 the second oscillator follows 'frequency' (set it for duophony!). Default: 0.
+- **detune:** a number between -1200 and 1200 representing the detune of the second oscillator in cents. Default: 8.
+- **waveone:** the wave of the first oscillator, 0 (sawtooth) or 1 (square). Default: 0.
+- **wavetwo:** the wave of the second oscillator, 0 (sawtooth) or 1 (square). Default: 1.
+- **mix:** a number between 0 and 1 representing the oscillator balance, 0 is all first, 1 is all second. Default: 0.5.
+- **noise:** a number between 0 and 1 representing the white noise level. Default: 0.
+- **attack:** a number greater or equal to 0 representing the attack time as a multiple of the BPM. Default: 0.05.
+- **decay:** a number greater or equal to 0 representing the decay time as a multiple of the BPM. Default: 0.3.
+- **sustain:** a number greater or equal to 0 representing the sustain time as a multiple of the BPM. Default: 1.
+- **sustainlevel:** a number between 0 and 1 representing the level held during the sustain time. Default: 0.6.
+- **release:** a number greater or equal to 0 representing the release time as a multiple of the BPM. Default: 0.5.
+- **glide:** a number greater or equal to 0 representing the portamento time as a multiple of the BPM. Default: 0.
+- **glidefrom:** a number greater or equal to 0 representing the frequency in hertz the glide starts from; when 0 there's no glide. Default: 0.
+- **cutoff:** a number greater than 0 representing the filter cutoff in hertz. Default: 1200.
+- **q:** a number greater than 0 representing the resonance of the filter. Default: 4.
+- **contour:** a number between 0 and 8 representing how many octaves the filter envelope opens above the cutoff. Default: 2.
+- **lforate:** a number greater or equal to 0 representing the LFO frequency in hertz; when 0 the LFO is off. Default: 0.
+- **lfowave:** the wave of the LFO, 0 (sine) or 1 (square, for trills). Default: 0.
+- **lfopitch:** a number greater or equal to 0 representing the LFO pitch depth in cents. Default: 0.
+- **lfofilter:** a number greater or equal to 0 representing the LFO filter depth in hertz. Default: 0.
+- **shrate:** a number between 0 and 50 representing the sample & hold rate in hertz; when greater than 0 it replaces the filter contour. Default: 0.
+- **shdepth:** a number greater or equal to 0 representing the sample & hold depth in hertz around the cutoff. Default: 0.
+- **ringmod:** a number between 0 and 1 representing the level of the ring modulation of the two oscillators. Default: 0.
+- **drive:** a number between 0 and 1 representing the amount of soft clip drive. Default: 0.
+- **amplitude:** a number between 0 and 1 representing the amplitude. Default: 1.
+- **pan:** a number between -1 and 1 representing the position of the sound in the stereo spectrum. Default: 0.
+- **delaytime:** a number greater or equal to 0 representing the delay time as a multiple of the BPM, when 0, there's no delay. Default: 0.
+- **feedback:** a number between 0 and 0.9 to control the delay's feedback. Default: 0.5.
+
 ### bass_line
 
 Parameters:

@@ -17,7 +17,7 @@
     function estimateEventDurationSeconds(event, sampleBanks) {
         const args = event.args || {};
         const bpmUnitSeconds = event.bpm / 1000;
-        const adsr = ((args.attack || 0) + (args.sustain || 0) + (args.release || 0)) * bpmUnitSeconds;
+        const adsr = ((args.attack || 0) + (args.decay || 0) + (args.sustain || 0) + (args.release || 0)) * bpmUnitSeconds;
         const duration = (args.duration || 0) * bpmUnitSeconds;
         const slide = (args.slidetime || 0) * bpmUnitSeconds;
         const modEnvelope = ((args.modattack || 0) + (args.modsustain || 0) + (args.modrelease || 0)) * bpmUnitSeconds;

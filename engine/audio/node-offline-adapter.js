@@ -61,7 +61,8 @@ async function createFunctionsRegistry(context, sampleBanks) {
         GainNode: constructors.GainNode,
         BiquadFilterNode: constructors.BiquadFilterNode,
         OscillatorNode: constructors.OscillatorNode,
-        StereoPannerNode: constructors.StereoPannerNode
+        StereoPannerNode: constructors.StereoPannerNode,
+        WaveShaperNode: constructors.WaveShaperNode
     });
 
     loadFunctions(runtime);
