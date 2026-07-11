@@ -66,6 +66,7 @@ npm run lint             # eslint (warnings ok; errors fail CI)
 npm run render -- <file> --out out.wav
 npm run repl             # interactive REPL
 node cli/eliane.js compile -   # via stdin
+npm run measure-drift    # scheduler accuracy check in headless Chromium (needs playwright-core, see script header)
 
 # Browser UI: serve the repo root and open /ui/index.html
 python3 -m http.server   # then visit http://localhost:8000/ui/

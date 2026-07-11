@@ -16,8 +16,8 @@ module.exports = [
     },
     js.configs.recommended,
     {
-        // Node CommonJS: engine internals, CLIs, tests, root config files
-        files: ["engine/**/*.js", "cli/**/*.js", "tests/**/*.js", "*.config.js"],
+        // Node CommonJS: engine internals, CLIs, tests, scripts, root config files
+        files: ["engine/**/*.js", "cli/**/*.js", "tests/**/*.js", "scripts/**/*.js", "*.config.js"],
         languageOptions: {
             ecmaVersion: 2022,
             sourceType: "commonjs",

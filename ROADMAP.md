@@ -72,7 +72,7 @@ on it.
 | ✅ | A real `stop()` on the runtime: tracked timers, no more clearing every timeout in the page | C2, P2 | E1, E7 |
 | ✅ | Clean restart: `start()` while playing replaces the run instead of corrupting shared state | P1, C2 | E1 |
 | ✅ | Scheduler unit tests with a virtual clock (Node, no browser needed) | C1, P3 | E4 |
-| ⬜ | Measure & publish: a test score + method for verifying drift stays bounded on real browsers | C1, P3 | E1, E6 |
+| ✅ | Measure & publish: `npm run measure-drift` plays a known grid in headless Chromium and reports deviation + drift trend | C1, P3 | E1, E6 |
 
 ### phase 1 — the performance surface
 
@@ -80,9 +80,9 @@ Make the browser UI trustworthy as an instrument, not just a demo page.
 
 | status | item | stories | ethos |
 |---|---|---|---|
-| ⬜ | Playback position indicator driven by the timeline (`planTimeline` already computes absolute times) | P4 | E1, E8 |
+| ✅ | Playback position indicator driven by the timeline (bar + elapsed/total + event counter) | P4 | E1, E8 |
 | ⬜ | Save/load named scores (localStorage first; file export/import second) | C5 | E8 |
-| ⬜ | Keyboard shortcuts for play/stop/restart | P1, P2 | E8 |
+| ✅ | Keyboard shortcuts: ctrl/cmd+enter plays (and restarts), esc stops | P1, P2 | E8 |
 | ⬜ | Stop behavior options: hard stop vs. let-ring (current behavior lets scheduled audio ring out — keep it, name it) | P2 | E5, E8 |
 | 💭 | "On deck" script slot for transitions between pieces | P5 | E8 |
 
