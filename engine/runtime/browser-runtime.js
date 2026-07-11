@@ -19,6 +19,7 @@
         const reportError = config.reportError || (() => {});
         const getFunctions = config.getFunctions;
         const getSequence = config.getSequence;
+        const onEvent = config.onEvent || (() => {});
         // clock and timers are injectable so tests can drive a virtual clock
         const now = config.now || (() => performance.now());
         const setTimer = config.setTimer || ((fn, ms) => setTimeout(fn, ms));
@@ -28,6 +29,8 @@
         let originMs = 0; // clock reading when start() was called
         let scheduledMs = 0; // scored time of the last dispatched event, relative to origin
         let generation = 0; // bumped by start()/stop(); callbacks from older runs no-op
+        let running = false;
+        let frozenPositionMs = 0; // position at the moment stop() was called
         const pendingTimers = new Set();
 
         function executeEvent(event) {
@@ -64,6 +67,11 @@
                     return; // stop()/start() superseded this run
                 }
                 sequenceIndex += 1;
+                try {
+                    onEvent(sequenceIndex - 1, event); // display code must never break time
+                } catch {
+                    /* ignore */
+                }
                 executeEvent(event);
             }, delay);
             pendingTimers.add(timer);
@@ -74,6 +82,10 @@
         }
 
         function stop() {
+            if (running) {
+                frozenPositionMs = now() - originMs;
+            }
+            running = false;
             generation += 1;
             pendingTimers.forEach((timer) => clearTimer(timer));
             pendingTimers.clear();
@@ -89,13 +101,28 @@
             sequenceIndex = 0;
             originMs = now();
             scheduledMs = 0;
+            frozenPositionMs = 0;
+            running = true;
             dispatch(currentSequence[0]);
+        }
+
+        // elapsed play time in ms; freezes where stop() caught it. The runtime
+        // doesn't know the piece's scored length — callers clamp against their
+        // timeline (see planTimeline) if they want an end-of-piece display.
+        function getPositionMs() {
+            return running ? now() - originMs : frozenPositionMs;
+        }
+
+        function isRunning() {
+            return running;
         }
 
         return {
             start,
             dispatchNext,
-            stop
+            stop,
+            getPositionMs,
+            isRunning
         };
     }
 

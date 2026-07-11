@@ -94,6 +94,23 @@ textarea{
 .buttons button:hover{
     background-color:#222;
 }
+.position-bar{
+    height:8px;
+    padding:3px;
+    border:1px dashed #eee;
+}
+.position-bar div{
+    width:0%;
+    height:100%;
+    background-color:#0f0;
+}
+.position-readout{
+    padding-top:6px;
+    color:#ddd;
+    font-size:0.85em;
+    text-align:right;
+    min-height:1.2em;
+}
 .meters{
     display: flex;
     justify-content: space-between;

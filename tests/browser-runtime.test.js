@@ -41,11 +41,12 @@ function createVirtualClock() {
  * instrument records when it ran and calls dispatchNext to keep the
  * sequence going, exactly like the real functions_register convention.
  */
-function createHarness(sequence) {
+function createHarness(sequence, extraConfig = {}) {
     const clock = createVirtualClock();
     const executed = [];
     const errors = [];
     const runtime = createElianeBrowserRuntime({
+        ...extraConfig,
         reportError: (msg) => errors.push(msg),
         getFunctions: () => ({
             testSynth(nextEvent, args) {
@@ -182,6 +183,55 @@ test("an empty sequence reports instead of throwing", () => {
     const { errors, runtime } = createHarness([]);
     runtime.start();
     assert.deepEqual(errors, ["there's nothing to play =("]);
+});
+
+test("onEvent reports each executed event's index for position displays", () => {
+    const seen = [];
+    const { clock, runtime } = createHarness(
+        [event(0, "a"), event(250, "b"), event(250, "c")],
+        { onEvent: (index, evt) => seen.push([index, evt.args.tag]) }
+    );
+    runtime.start();
+    while (clock.fireNext()) {
+        // drain
+    }
+    assert.deepEqual(seen, [
+        [0, "a"],
+        [1, "b"],
+        [2, "c"]
+    ]);
+});
+
+test("a throwing onEvent never breaks the sequence", () => {
+    const { clock, executed, runtime } = createHarness([event(0, "a"), event(250, "b")], {
+        onEvent: () => {
+            throw new Error("display code gone wrong");
+        }
+    });
+    runtime.start();
+    while (clock.fireNext()) {
+        // drain
+    }
+    assert.deepEqual(
+        executed.map((e) => e.tag),
+        ["a", "b"]
+    );
+});
+
+test("getPositionMs tracks elapsed play time and freezes on stop", () => {
+    const { clock, runtime } = createHarness([event(0, "a"), event(500, "b")]);
+    assert.equal(runtime.isRunning(), false);
+    assert.equal(runtime.getPositionMs(), 0);
+    runtime.start();
+    assert.equal(runtime.isRunning(), true);
+    clock.fireNext(); // a at 0
+    clock.fireNext(120); // b scored at 500, fires at 620
+    assert.equal(runtime.getPositionMs(), 620);
+    runtime.stop();
+    assert.equal(runtime.isRunning(), false);
+    assert.equal(runtime.getPositionMs(), 620); // frozen where stop caught it
+    runtime.start();
+    assert.equal(runtime.getPositionMs(), 0); // restart re-zeroes the origin
 });
 
 test("an unknown function name is reported in the score's vocabulary", () => {

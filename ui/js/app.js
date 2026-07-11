@@ -1,10 +1,16 @@
 //UI user mechanics go here
 
+let pieceTotalMs = 0;//scored time of the piece's last event, set on each compile
+let pieceEventCount = 0;
+
 function startPlaying(){
     errorLog.classList.remove("error");
     errorLog.innerHTML = 'Welcome to éliane! just press play to execute the silly example on the left, or check the docs to make your own music. For more examples you can go <a href="https://github.com/jgms/construye-un-castillo" target="_blank">here</a>.';
     try{
-        elianeCompile(textArea.value);
+        const compiled = elianeCompile(textArea.value);
+        pieceTotalMs = compiled.timeline.length ? compiled.timeline[compiled.timeline.length - 1].starts_at_ms : 0;
+        pieceEventCount = compiled.event_count;
+        currentEventIndex = -1;
         context.resume();//resume the context
         setTimeout(sequenceStart,250);//give the context a little time to properly wake up
 
@@ -26,6 +32,38 @@ function stopPlaying(){
         clearTimeout(i);
     }
 }
+
+/* playback position display (the bar + readout under the transport buttons) */
+
+function formatClock(ms){
+    const totalSeconds = Math.floor(ms / 1000);
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    return `${minutes}:${String(seconds).padStart(2,"0")}`;
+}
+
+function updatePositionDisplay(){
+    if(pieceEventCount > 0){
+        const positionMs = Math.min(runtime.getPositionMs(), pieceTotalMs);
+        const progress = pieceTotalMs > 0 ? positionMs / pieceTotalMs : 1;
+        positionBar.style.width = (progress * 100) + "%";
+        const eventNumber = Math.min(currentEventIndex + 1, pieceEventCount);
+        positionReadout.innerText = `${formatClock(positionMs)} / ${formatClock(pieceTotalMs)} · event ${eventNumber}/${pieceEventCount}`;
+    }
+    requestAnimationFrame(updatePositionDisplay);
+}
+updatePositionDisplay();
+
+/* keyboard transport: ctrl/cmd+enter --> play, esc --> stop */
+document.addEventListener("keydown", (event) => {
+    if((event.ctrlKey || event.metaKey) && event.key === "Enter"){
+        event.preventDefault();
+        startPlaying();
+    }
+    if(event.key === "Escape"){
+        stopPlaying();
+    }
+});
 
 let example = examples[0];
 
