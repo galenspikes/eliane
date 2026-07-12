@@ -213,5 +213,101 @@ repeat 6{
 odyssey_voice frequency: 110, frequencytwo: 110.4, detune: 0, wavetwo: 0, attack: 4, decay: 0, sustain: 8, sustainlevel: 1, release: 6, cutoff: 700, contour: 0, q: 1, amplitude: 0.3, pan: -0.2;
 odyssey_voice frequency: 164.8, frequencytwo: 165.3, detune: 0, wavetwo: 0, attack: 6, decay: 0, sustain: 6, sustainlevel: 1, release: 6, cutoff: 600, contour: 0, q: 1, amplitude: 0.22, pan: 0.2;
 wait 18;`
+},
+{
+   name : "piece: vertigo of held tones",
+   code : `pulse 60;
+
+# vertigo of held tones
+# five entrances, one letting go. every voice is a pair of oscillators
+# a fraction of a hertz apart: what moves is the beating, not the notes.
+
+# I. the low fifth
+odyssey_voice frequency: 55, frequencytwo: 55.15, detune: 0, wavetwo: 0, attack: 12, decay: 0, sustain: 34, sustainlevel: 1, release: 22, cutoff: 280, contour: 0, q: 1, amplitude: 0.22, pan: -0.15;
+odyssey_voice frequency: 82.5, frequencytwo: 82.72, detune: 0, wavetwo: 0, attack: 18, decay: 0, sustain: 28, sustainlevel: 1, release: 20, cutoff: 240, contour: 0, q: 1, amplitude: 0.16, pan: 0.15;
+wait 22;
+
+# II. the octave, beating slower
+odyssey_voice frequency: 110, frequencytwo: 110.22, detune: 0, wavetwo: 0, attack: 16, decay: 0, sustain: 32, sustainlevel: 1, release: 22, cutoff: 480, contour: 0, q: 1, amplitude: 0.12, pan: 0.35;
+wait 20;
+
+# III. an fm halo far above
+seven_fm frequency: 220, attack: 22, sustain: 44, release: 30, modone: 0.5, depthone: 30, lfoone: 0.04, modtwo: 1.498, depthtwo: 50, lfotwo: 0.07, amplitude: 0.09, pan: -0.35;
+wait 26;
+
+# IV. the third asks a question
+odyssey_voice frequency: 132, frequencytwo: 132.3, detune: 0, wavetwo: 0, attack: 20, decay: 0, sustain: 26, sustainlevel: 1, release: 24, cutoff: 520, contour: 0, q: 1, amplitude: 0.08, pan: -0.5;
+wait 24;
+
+# V. the ground answers, then everything lets go
+odyssey_voice frequency: 41.2, frequencytwo: 41.31, detune: 0, wavetwo: 0, attack: 14, decay: 0, sustain: 24, sustainlevel: 1, release: 26, cutoff: 200, contour: 0, q: 1, amplitude: 0.2, pan: 0;`
+},
+{
+   name : "piece: night procession",
+   code : `pulse 100;
+
+# night procession
+# bells call, a bass answers, a lead wanders through, the bells close it.
+
+bassnotes = [55,55,82.41,73.42];
+
+# I. three bells to open
+repeat 3{
+   a_z_rotate min: 330, max: 660, integer: 0;
+   f = random;
+   ftwo = f * 1.416;
+   odyssey_voice frequency: f, frequencytwo: ftwo, mix: 0.15, ringmod: 1, waveone: 1, wavetwo: 1, attack: 0.01, decay: 2, sustain: 0, sustainlevel: 0.05, release: 2, cutoff: 4500, contour: 0, q: 1, amplitude: 0.3, delaytime: 1.5, feedback: 0.35, pan: -0.3;
+   wait 3;
+}
+
+# II. the bass enters alone
+i = 0;
+repeat 32{
+   odyssey_voice frequency: bassnotes[i], glide: 0.06, glidefrom: 45, wavetwo: 0, attack: 0.01, decay: 0.2, sustain: 0.15, sustainlevel: 0.35, release: 0.15, cutoff: 350, contour: 2.5, q: 6, drive: 0.45, amplitude: 0.5;
+   i = i + 1;
+   if i == 4{
+      i = 0;
+   }
+   wait 1;
+}
+
+# III. the lead wanders in over the procession
+leadnotes = [220,246.94,196,220];
+j = 0;
+k = 0;
+repeat 64{
+   odyssey_voice frequency: bassnotes[j], glide: 0.06, glidefrom: 45, wavetwo: 0, attack: 0.01, decay: 0.2, sustain: 0.15, sustainlevel: 0.35, release: 0.15, cutoff: 350, contour: 2.5, q: 6, drive: 0.45, amplitude: 0.5;
+   j = j + 1;
+   if j == 4{
+      j = 0;
+   }
+   if k == 8{
+      odyssey_voice frequency: leadnotes[0], frequencytwo: 330, waveone: 1, wavetwo: 1, attack: 0.3, sustain: 3, sustainlevel: 0.7, release: 1.5, cutoff: 1600, contour: 1, q: 2, lforate: 5.5, lfowave: 1, lfopitch: 180, amplitude: 0.18, pan: 0.4;
+   }
+   if k == 20{
+      odyssey_voice frequency: leadnotes[1], frequencytwo: 370.4, waveone: 1, wavetwo: 1, attack: 0.3, sustain: 3, sustainlevel: 0.7, release: 1.5, cutoff: 1500, contour: 1, q: 2, lforate: 7, lfowave: 1, lfopitch: 180, amplitude: 0.18, pan: -0.4;
+   }
+   if k == 32{
+      odyssey_voice frequency: leadnotes[2], frequencytwo: 294, waveone: 1, wavetwo: 1, attack: 0.3, sustain: 4, sustainlevel: 0.7, release: 2, cutoff: 1400, contour: 1, q: 2, lforate: 4.5, lfowave: 1, lfopitch: 180, amplitude: 0.18, pan: 0.4;
+   }
+   if k == 44{
+      odyssey_voice frequency: leadnotes[3], frequencytwo: 330, waveone: 1, wavetwo: 1, attack: 0.3, sustain: 3, sustainlevel: 0.7, release: 1.5, cutoff: 1600, contour: 1, q: 2, lforate: 6, lfowave: 1, lfopitch: 180, amplitude: 0.18, pan: -0.4;
+   }
+   if k == 56{
+      odyssey_voice frequency: 164.81, frequencytwo: 246.94, waveone: 1, wavetwo: 1, attack: 0.5, sustain: 4, sustainlevel: 0.7, release: 2.5, cutoff: 1200, contour: 1, q: 2, lforate: 3.5, lfowave: 1, lfopitch: 150, amplitude: 0.18, pan: 0;
+   }
+   k = k + 1;
+   wait 1;
+}
+
+# IV. the ground opens under the last bells
+odyssey_voice frequency: 55, frequencytwo: 55.2, detune: 0, wavetwo: 0, attack: 4, decay: 0, sustain: 10, sustainlevel: 1, release: 8, cutoff: 400, contour: 0, q: 1, amplitude: 0.25;
+repeat 3{
+   wait 4;
+   a_z_rotate min: 440, max: 880, integer: 0;
+   f = random;
+   ftwo = f * 1.416;
+   odyssey_voice frequency: f, frequencytwo: ftwo, mix: 0.15, ringmod: 1, waveone: 1, wavetwo: 1, attack: 0.01, decay: 2.5, sustain: 0, sustainlevel: 0.05, release: 2.5, cutoff: 4000, contour: 0, q: 1, amplitude: 0.25, delaytime: 1.5, feedback: 0.35, pan: 0.3;
+}`
 }
 ]

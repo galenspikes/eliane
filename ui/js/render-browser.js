@@ -82,17 +82,28 @@ async function renderScoreOffline(code, options = {}){
         });
     }
 
+    //an instrument throwing inside a suspend callback must surface as a render
+    //error, not stall the render as an unhandled rejection
+    let dispatchError = null;
     Array.from(dispatchAt.keys())
         .filter((time) => time > 0 && time < renderSeconds)
         .sort((a, b) => a - b)
         .forEach((time) => {
             offlineContext.suspend(time).then(() => {
-                dispatch(dispatchAt.get(time) || []);
+                try{
+                    dispatch(dispatchAt.get(time) || []);
+                }catch(error){
+                    dispatchError = dispatchError || error;
+                }
                 offlineContext.resume();
             });
         });
 
     dispatch(dispatchAt.get(0) || []);
 
-    return offlineContext.startRendering();
+    const rendered = await offlineContext.startRendering();
+    if(dispatchError){
+        throw dispatchError;
+    }
+    return rendered;
 }
