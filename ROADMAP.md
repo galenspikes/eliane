@@ -90,7 +90,7 @@ Make the browser UI trustworthy as an instrument, not just a demo page.
 | ✅ | Keyboard shortcuts: ctrl/cmd+enter plays (and restarts), esc stops | P1, P2 | E8 |
 | ✅ | Master volume + safety limiter on the monitoring path (renders stay unprocessed) | C2, P2 | E5, E8 |
 | ⬜ | REPL `:load <file>` / `:save <file>` so terminal sketches are keepable too | C5 | E8 |
-| ✅ | Bundled examples in a UI dropdown (10: fm castle, five odyssey/drone patches, overtone field, three composed pieces) | C2 | E7, E8 |
+| ✅ | Bundled examples in a UI dropdown (14: an annotated syntax/options tutorial as the default startup script, fm castle, five odyssey/drone patches, overtone field, three composed pieces) | C2 | E7, E8 |
 | ✅ | `npm start`: zero-dependency local server that opens the studio (clone → install → play) | C2 | E7, E8 |
 | ⬜ | Stop behavior options: hard stop vs. let-ring (current behavior lets scheduled audio ring out — keep it, name it) | P2 | E5, E8 |
 | 💭 | "On deck" script slot for transitions between pieces | P5 | E8 |

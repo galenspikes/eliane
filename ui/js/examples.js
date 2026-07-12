@@ -1,5 +1,245 @@
 let examples = [
 {
+   name : "start here: annotated tutorial",
+   code : `pulse 60;
+
+# ============================================================================
+#  eliane, annotated
+# ----------------------------------------------------------------------------
+#  A heavily commented walkthrough of the syntax and the option families
+#  most instruments share. Read it top to bottom like a tutorial -- it's
+#  also a real (if patchwork) little piece, not just silent declarations,
+#  so press play and follow along. For the full instrument-by-instrument
+#  parameter reference, see README.md's "the included functions" section;
+#  this score focuses on the *patterns* that repeat across almost all of
+#  them, so that reference reads a lot faster once you've been through this.
+# ============================================================================
+
+
+# ----------------------------------------------------------------------------
+# 1. comments
+# ----------------------------------------------------------------------------
+# anything after a '#' is ignored until the end of the line, that's the
+# entire comment syntax, no block comments, no closing marker needed.
+
+
+# ----------------------------------------------------------------------------
+# 2. variables
+# ----------------------------------------------------------------------------
+# a variable is: lowercasename = value; -- always ending in a semicolon.
+# names are lowercase letters only, no digits, no underscores, no camelCase.
+# a value can be ONE of: a number, a boolean, an array of numbers, a
+# reference to another variable, or a single arithmetic/comparison
+# expression between exactly two things (no chaining, no parentheses).
+
+note = 220;                # a number
+isquiet = true;             # a boolean, must be literally 'true' or 'false'
+chord = [220, 277, 330];    # an array -- arrays can ONLY hold numbers
+copyofnote = note;          # a reference to another variable
+louder = !isquiet;          # '!' negates a boolean (or a boolean variable)
+
+doubled = note * 2;         # arithmetic: + - * /  --  exactly ONE operator
+istoohigh = note > 400;     # comparison: == != > >= < <=  --  exactly ONE
+
+# arrays can be written into by index; any gaps get silently filled with 0,
+# think of it as a very cheap substitute for a proper push():
+chord[3] = 415;
+
+# 'random' is a built-in variable, always in scope, starting at 0. you set
+# it with the a_z_rotate utility rather than reach for Math.random():
+a_z_rotate min: 200, max: 400, integer: 1;   # 'random' now holds an integer, 200-400
+note = random;
+
+
+# ----------------------------------------------------------------------------
+# 3. function calls -- this is how you make sound
+# ----------------------------------------------------------------------------
+# every instrument is a function. calling it with no arguments uses all of
+# its defaults:
+
+simple_wave;
+wait 1;
+
+# add parameters after the name, each written 'name: value' -- the colon
+# is glued to the name, "frequency :" (a space before the colon) is a
+# syntax error. separate multiple parameters with commas:
+
+simple_wave wave: 0, frequency: note, sustain: 1, amplitude: 0.5;
+wait 1;
+
+# 'wave' is a shared option on most oscillator-based instruments:
+#   0 = sine, 1 = triangle, 2 = square, 3 = sawtooth
+# here they are, back to back, on the same note, using our loop counter
+# 'i' both as the wave number AND to show that parameters happily take
+# variables, not just literal numbers:
+
+i = 0;
+repeat 4{
+    simple_wave wave: i, frequency: 300, sustain: 0.3, release: 0.4, amplitude: 0.4;
+    wait 0.5;
+    i = i + 1;
+}
+
+
+# ----------------------------------------------------------------------------
+# 4. pulse and wait -- how time works
+# ----------------------------------------------------------------------------
+# 'pulse' sets the tempo in BPM. 'wait' pauses the sequence before the next
+# call, and its value is always a MULTIPLE of the current beat:
+#   1 -> a quarter note, 0.5 -> an eighth, 0.25 -> a sixteenth, and so on.
+# we're at pulse 60 (set at the very top), so right now 1 'wait' unit is
+# exactly one second, easy arithmetic for following along:
+
+simple_wave frequency: 400, sustain: 0.05, release: 0.1, amplitude: 0.4;
+wait 1;      # a full second
+simple_wave frequency: 400, sustain: 0.05, release: 0.1, amplitude: 0.4;
+wait 0.5;    # half a second
+simple_wave frequency: 400, sustain: 0.05, release: 0.1, amplitude: 0.4;
+wait 0.25;   # a quarter second
+simple_wave frequency: 400, sustain: 0.05, release: 0.1, amplitude: 0.4;
+wait 1;
+
+# calling 'pulse' again changes the tempo for everything that follows --
+# already-scheduled events are unaffected, only future 'wait' calls feel it:
+
+pulse 120;   # twice as fast: the SAME 'wait 1' now means half a second
+simple_wave wave: 2, frequency: 500, sustain: 0.1, release: 0.1, amplitude: 0.35;
+wait 1;
+simple_wave wave: 2, frequency: 500, sustain: 0.1, release: 0.1, amplitude: 0.35;
+wait 1;
+
+pulse 60;    # back to a comfortable tempo for the rest of the tour
+
+
+# ----------------------------------------------------------------------------
+# 5. repeat -- and a little randomness
+# ----------------------------------------------------------------------------
+# 'repeat' takes a number (or a variable) and a block; we already used it
+# above for the waveform tour. here's a short rising line built the same way:
+
+count = 3;
+note = 300;
+repeat count{
+    simple_wave frequency: note, sustain: 0.3, release: 0.3, amplitude: 0.4;
+    wait 0.5;
+    note = note + 150;
+}
+
+# a_z_rotate can also drive 'repeat' itself, for a passage of unpredictable
+# length -- min/max define the range, 'integer: 1' (the default) rounds to
+# a whole number, pass 'integer: 0' for a float instead:
+
+a_z_rotate min: 2, max: 5, integer: 1;   # 'random' now decides how many notes we get
+repeat random{
+    a_z_rotate min: 300, max: 900, integer: 0;   # and now it decides the pitch
+    simple_wave wave: 2, frequency: random, sustain: 0.15, release: 0.2, amplitude: 0.3;
+    wait 0.3;
+}
+
+
+# ----------------------------------------------------------------------------
+# 6. if / else
+# ----------------------------------------------------------------------------
+# conditions can only be a single boolean/variable, a negated one ('!x'),
+# or a straight comparison between two variables/numbers -- no '&&', no
+# '||', no parentheses, no chaining several comparisons together.
+
+loud = true;
+if loud{
+    simple_wave frequency: 500, sustain: 0.3, release: 0.3, amplitude: 0.6;
+}else{
+    simple_wave frequency: 500, sustain: 0.3, release: 0.3, amplitude: 0.2;
+}
+wait 1;
+
+threshold = 250;
+pitch = 300;
+if pitch > threshold{
+    simple_wave wave: 1, frequency: pitch, sustain: 0.4, release: 0.4, amplitude: 0.4, pan: 0.5;
+}
+wait 1;
+
+
+# ----------------------------------------------------------------------------
+# 7. the envelope / amplitude / pan / delay family
+# ----------------------------------------------------------------------------
+# almost every instrument shares this same handful of options:
+#   attack, sustain, release -- envelope stages, each a multiple of the
+#                                beat, exactly like 'wait'
+#   amplitude                -- loudness, usually 0 to 1
+#   pan                      -- stereo position, -1 (hard left) to 1 (hard right)
+#   delaytime, feedback      -- an optional echo; delaytime 0 means no delay,
+#                                feedback (0 to 0.9) controls how long it trails
+
+simple_wave frequency: 300, attack: 0.1, sustain: 0.5, release: 1, amplitude: 0.5, pan: -0.8, delaytime: 0.5, feedback: 0.4;
+wait 2;
+
+
+# ----------------------------------------------------------------------------
+# 8. filters -- cutoff, q, contour
+# ----------------------------------------------------------------------------
+# instruments with a filter (basic_synth, bass_line, odyssey_voice...) add
+# 'cutoff' (the filter's frequency ceiling, in hertz) and usually 'q' (how
+# resonant/peaky the filter sounds at that ceiling). here's the same note
+# with a gentle filter, then a sharply resonant one:
+
+basic_synth frequency: 150, sustain: 1, release: 1, cutoff: 1200, q: 1, contour: 0.8, amplitude: 0.3;
+wait 1.5;
+basic_synth frequency: 150, sustain: 1, release: 1, cutoff: 1200, q: 15, contour: 0.8, amplitude: 0.2;
+wait 1.5;
+
+
+# ----------------------------------------------------------------------------
+# 9. FM -- mod and depth
+# ----------------------------------------------------------------------------
+# frequency modulation instruments (basic_fm and friends) add 'mod' (the
+# modulator's frequency as a multiple of the note's own frequency) and
+# 'depth' (how far it swings the pitch). low mod + low depth is subtle
+# vibrato-ish shimmer; push either one and it turns metallic, bell-like:
+
+basic_fm frequency: 220, sustain: 1, release: 1, mod: 1, depth: 200, amplitude: 0.4;
+wait 1.5;
+basic_fm frequency: 220, sustain: 1, release: 1, mod: 3.5, depth: 1800, amplitude: 0.4;
+wait 1.5;
+
+
+# ----------------------------------------------------------------------------
+# 10. samples
+# ----------------------------------------------------------------------------
+# play_sample picks a recorded sound instead of synthesizing one: 'bank'
+# selects a folder of samples, 'sample' selects one inside it (see
+# README.md's "the included samples" section for what's in each bank).
+
+play_sample bank: 0, sample: 0, amplitude: 0.5;
+wait 0.5;
+play_sample bank: 0, sample: 6, amplitude: 0.4;
+wait 1;
+
+
+# ----------------------------------------------------------------------------
+# 11. the_room -- a shared space, and a closing flourish
+# ----------------------------------------------------------------------------
+# the_room is the one instrument that makes no sound by itself: call it
+# once and everything dispatched after it (unmodified) sends its signal
+# through a shared reverb before reaching wherever the piece's audio was
+# already headed. a little bit of space to close things out, combining a
+# few of the instruments this tour introduced:
+
+the_room size: 0.6, mix: 0.35, damp: 0.5;
+
+basic_synth frequency: 165, sustain: 2, release: 2, cutoff: 900, q: 3, amplitude: 0.2, pan: -0.4;
+odyssey_voice frequency: 82.5, sustain: 2, release: 2, cutoff: 700, q: 4, amplitude: 0.3, pan: 0.4;
+wait 2.5;
+basic_synth frequency: 220, sustain: 2, release: 2, cutoff: 1400, q: 2, amplitude: 0.2;
+wait 3;
+
+# that's the whole language. everything else in the other examples, and
+# every other instrument in README.md, is built from exactly these pieces:
+# variables, function calls, pulse/wait, repeat, if/else -- and instruments
+# that all lean on the same envelope/amplitude/pan/delay/filter/FM options
+# you just heard.`
+},
+{
    name : "little castle (fm)",
    code : `pulse 160;
 
