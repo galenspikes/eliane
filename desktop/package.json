@@ -19,6 +19,7 @@
       "output": "dist",
       "buildResources": "build"
     },
+    "afterSign": "build/afterSign.js",
     "files": [
       "*.js",
       "package.json"
