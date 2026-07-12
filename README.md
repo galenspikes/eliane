@@ -1,137 +1,28 @@
 As with any other sound producing software, remember to **be careful with your ears**.
 
-You can find an online working version of *éliane* [here](https://jgms.github.io/eliane/). But the real fun starts once you download it and start making your own sounds. For the time being, *éliane* is not available for mobile devices.
+You can find an online working version of *éliane* [here](https://jgms.github.io/eliane/). But the real fun starts once you download it and start making your own sounds. For the time being, *éliane* is not available for mobile devices. This repository is a fork that also deploys its own copy via GitHub Pages on every push to `master` (the app lives under `/ui/`).
 
 If you want to see some code examples you can go [here](https://github.com/jgms/construye-un-castillo), and if you just want to listen to said examples, you can go [here](https://maravillosarealidad.bandcamp.com/album/construye-un-castillo-chalo-abajo).
 
-## compile from CLI (Node.js)
-
-If you want to use *éliane* without the frontend, you can compile any script into the same sequence event JSON used by the browser runtime:
-
-Install dependencies first:
+## quick start
 
 ```bash
+git clone https://github.com/galenspikes/eliane.git
+cd eliane
 npm install
+npm start   # serves the studio and opens http://localhost:8000/ui/
 ```
+
+Write a score (or pick one from the examples dropdown), press **play**
+(ctrl/cmd + enter), and press **render** to export the piece as a WAV download.
+Requires [Node.js](https://nodejs.org) 18 or newer; `ctrl+c` stops the server.
+
+To open a specific browser instead of your system default (Safari in particular
+has Web Audio quirks — Firefox and Chrome are the happy path):
 
 ```bash
-node cli/eliane-compile.js path/to/piece.eliane
+BROWSER=firefox npm start    # or BROWSER="Google Chrome" on macOS; BROWSER=none opens nothing
 ```
-
-Write to file:
-
-```bash
-node cli/eliane-compile.js path/to/piece.eliane --out piece.sequence.json
-```
-
-Include AST in output:
-
-```bash
-node cli/eliane-compile.js path/to/piece.eliane --ast --out piece.compile.json
-```
-
-You can also read from STDIN:
-
-```bash
-echo 'pulse 60; simple_wave frequency: 220; wait 1;' | node cli/eliane-compile.js -
-```
-
-## render WAV from CLI (Node.js)
-
-You can render `.eliane` scripts headlessly and write a WAV file:
-
-```bash
-node cli/eliane-render.js path/to/piece.eliane --out piece.wav
-```
-
-With options:
-
-```bash
-node cli/eliane-render.js path/to/piece.eliane --out piece.wav --sample-rate 44100 --channels 2 --tail 3
-```
-
-From STDIN:
-
-```bash
-echo 'pulse 60; simple_wave frequency: 220, sustain: 1, release: 1; wait 2;' | node cli/eliane-render.js - --out test.wav
-```
-
-### headless parity caveats
-
-- The headless renderer uses an offline Node audio backend and schedules events by absolute timeline position.
-- Browser-only UI behavior (meters, DOM feedback, play/stop buttons) is not part of headless rendering.
-- Stereo pan is currently treated as passthrough in Node (no spatial panner implementation in the selected backend), so rendered tone placement can differ from browser playback.
-
-## the `eliane` command
-
-The three CLIs are also reachable through a single dispatcher:
-
-```bash
-node cli/eliane.js compile path/to/piece.eliane
-node cli/eliane.js render  path/to/piece.eliane --out piece.wav
-node cli/eliane.js repl
-```
-
-(If installed/linked, the same commands are available as `eliane compile|render|repl`.)
-
-## REPL
-
-Live-code *éliane* from the terminal:
-
-```bash
-npm run repl
-```
-
-Type statements one per line — each is compiled immediately for feedback (a line that
-fails to compile is ignored so the buffer stays valid). Commands start with `:`
-
-```
-éliane> pulse 60;
-éliane> simple_wave frequency: 220, sustain: 1, release: 1;
-éliane> wait 1;
-éliane> :play                 # render the current script and play it
-éliane> :render out.wav       # write the current script to a WAV
-éliane> :show / :clear / :quit
-```
-
-Because Web Audio is browser-only, `:play` renders to a temp WAV and hands it to a system
-audio player (`ffplay`, `afplay`, `aplay`/`paplay`, or PowerShell). Override with the
-`ELIANE_PLAYER` environment variable; if no player is found it prints the rendered path.
-
-## use as a library
-
-The engine is embeddable in any Node program:
-
-```js
-const eliane = require("eliane"); // or require("./engine")
-
-const compiled = eliane.compile("pulse 60; simple_wave frequency: 220; wait 1;");
-console.log(compiled.event_count, compiled.timeline);
-
-const wav = await eliane.renderToWav("pulse 60; simple_wave frequency: 220; wait 1;");
-// -> a WAV Buffer you can write to disk or stream
-```
-
-Exports: `compile`, `buildTimeline`, `planTimeline`, `renderToBuffer`, `renderToWav`.
-
-## project layout
-
-```
-engine/   the language, instruments, Node renderer, and the library API
-ui/        the browser app (served from /ui/)
-cli/       compile / render / repl command-line tools
-samples/   WAV sample banks used by the renderer
-tests/     node:test suites
-```
-
-To run the browser version locally, serve the repo root and open `/ui/`:
-
-```bash
-python3 -m http.server   # then open http://localhost:8000/ui/
-```
-
-See `CLAUDE.md` for the architecture and the rule about the single-sourced shared scripts.
-Research about Éliane Radigue herself now lives in a separate `eliane-radigue` repository.
 
 ## what
 
@@ -151,7 +42,37 @@ After exploring a little (tons to learn still, though) the Web Audio API, and se
 
 **Summer 2025 update:** after receiving a lot of requests for code examples, I began writing silly scripts using the example instruments and suddendly, I was hooked, I was writing music in *éliane* all the time and using its limitations as creative opportunities, so I decided to make said scripts [available for anyone](https://github.com/jgms/construye-un-castillo) that wishes to start experimenting with *éliane*, and added two of the most requested features: sampling and random numbers. 
 
-Although I made *éliane* to address **my very own creative needs**, I decided to make it available online and open source the code in order to use it to teach the basics of programming to my youngest students, and in case it can be of use to anyone. So feel free to download and modify/expand/make it your own. If you find any error (you know how this goes), feel free to get in touch at *joaquinmendozasebastian (at) gmail.com*. 
+Although I made *éliane* to address **my very own creative needs**, I decided to make it available online and open source the code in order to use it to teach the basics of programming to my youngest students, and in case it can be of use to anyone. So feel free to download and modify/expand/make it your own. If you find any error (you know how this goes), feel free to get in touch at *joaquinmendozasebastian (at) gmail.com*.
+
+## the browser app
+
+Serve the repo root and open `/ui/` (see *project layout* below for a one-liner). The
+editor takes the left of the screen; the panel on the right is the studio:
+
+- the **examples dropdown** (under the docs link) loads a bundled example score into
+  the editor — the fastest way to hear what the instruments can do.
+- **play** compiles the editor's score and starts it. Pressing play while a piece is
+  already running cleanly replaces the run — tweak a number, play again. Shortcut:
+  **ctrl/cmd + enter**.
+- **stop** halts the sequence immediately; sound that was already scheduled is allowed
+  to ring out (that's a deliberate choice, not a bug). Shortcut: **esc**.
+- the **position display** under the transport shows a progress bar, the elapsed and
+  total scored time, and which event (of how many) just fired.
+- **saved scores** keeps named drafts in your browser's localStorage: save the editor's
+  content under a name, load it back from the dropdown, delete it when it has served.
+  Drafts survive page reloads but live only in that browser — file export/import is on
+  the roadmap.
+- **render** bounces the score straight to a WAV download, faster than realtime,
+  using the same Web Audio engine you just auditioned it on — what you heard is what
+  you get, real stereo pan included. If a piece is playing it is stopped first.
+  (Heads-up: `simple_sequence` schedules its sub-events with real-time timers, so it
+  doesn't survive offline rendering yet — same limitation as the Node renderer.)
+- the **volume** slider is the master monitoring level, and a safety **limiter**
+  always sits after it — éliane's instruments can easily stack up loud, and your ears
+  matter more than dynamics purity. Both are monitoring-only: renders are the
+  unprocessed signal, so keep your amplitudes sane.
+- the **meters** show the left/right output levels.
+- **+ / −** (top left) change the editor's font size.
 
 ## the syntax
 
@@ -307,7 +228,7 @@ Parameters:
 - **sustain:** a number greater or equal to 0 representing the sustain time as a multiple of the BPM. Default: 0.
 - **release:** a number greater or equal to 0 representing the release time as a multiple of the BPM. Default: 1.
 - **amplitude:** a number between 0 and 1 representing the amplitude. Default: 1.
-- **pan:** a number between -1 and 1 representing the position of the sound in the stereo spectrum. Default: 0.. Default: 0.
+- **pan:** a number between -1 and 1 representing the position of the sound in the stereo spectrum. Default: 0.
 - **delaytime:** a number greater or equal to 0 representing the delay time as a multiple of the BPM, when 0, there's no delay. Default: 0.
 - **feedback:** a number between 0 and 0.9 to control the delay's feedback. Default: 0.5.
 
@@ -428,6 +349,64 @@ Parameters:
 - **cutoff:** a number greater than 0 representing the cutoff frequency for the low pass filter. Default: 20000.
 - **q:** a number between 1 and 25 representing the resonance of the filter. Default: 1.
 - **contour:** a number between 0.1 and 1 representing the time (as multiple of the duration) for the filter to go from full open to the cutoff value. Default: 0.8.
+- **pan:** a number between -1 and 1 representing the position of the sound in the stereo spectrum. Default: 0.
+- **delaytime:** a number greater or equal to 0 representing the delay time as a multiple of the BPM, when 0, there's no delay. Default: 0.
+- **feedback:** a number between 0 and 0.9 to control the delay's feedback. Default: 0.5.
+
+### odyssey_voice
+
+An [ARP Odyssey](https://en.wikipedia.org/wiki/ARP_Odyssey) inspired duophonic voice —
+two oscillators (sawtooth or square) with detune and portamento, a resonant low pass
+filter with an ADSR contour, **sample & hold** on the cutoff, an LFO routable to pitch
+and filter, ring modulation, a noise mix and a soft clip drive. The amplitude envelope
+is a real exponential ADSR with a decay stage and a **sustain level**, unlike the other
+instruments' hold-shaped envelopes. A lucky bit of history: the white face MkI's 4023
+filter was a 2-pole 12dB/octave design — exactly what a Web Audio biquad is, so the
+filter here is architecturally the real thing. (Not modeled: pulse width/PWM and hard
+sync, which Web Audio has no native oscillators for; and later Odysseys' 24dB filter.
+Éliane Radigue's own ARP was the 2500 modular, by the way — for that territory, start
+with `seven_fm`.)
+
+A little patch to get going:
+
+```
+pulse 120;
+
+# a duophonic sci-fi bass with sample & hold burble
+repeat 4{
+   odyssey_voice frequency: 55, frequencytwo: 82.5, detune: 9, mix: 0.5, sustain: 2, sustainlevel: 0.5, cutoff: 500, q: 8, shrate: 12, shdepth: 350, drive: 0.4, amplitude: 0.6;
+   wait 4;
+}
+```
+
+Parameters:
+
+- **frequency:** a number greater than 0 representing the frequency of the first oscillator in hertz. Default: 110.
+- **frequencytwo:** a number greater or equal to 0 representing the frequency of the second oscillator in hertz; when 0 the second oscillator follows 'frequency' (set it for duophony!). Default: 0.
+- **detune:** a number between -1200 and 1200 representing the detune of the second oscillator in cents. Default: 8.
+- **waveone:** the wave of the first oscillator, 0 (sawtooth) or 1 (square). Default: 0.
+- **wavetwo:** the wave of the second oscillator, 0 (sawtooth) or 1 (square). Default: 1.
+- **mix:** a number between 0 and 1 representing the oscillator balance, 0 is all first, 1 is all second. Default: 0.5.
+- **noise:** a number between 0 and 1 representing the white noise level. Default: 0.
+- **attack:** a number greater or equal to 0 representing the attack time as a multiple of the BPM. Default: 0.05.
+- **decay:** a number greater or equal to 0 representing the decay time as a multiple of the BPM. Default: 0.3.
+- **sustain:** a number greater or equal to 0 representing the sustain time as a multiple of the BPM. Default: 1.
+- **sustainlevel:** a number between 0 and 1 representing the level held during the sustain time. Default: 0.6.
+- **release:** a number greater or equal to 0 representing the release time as a multiple of the BPM. Default: 0.5.
+- **glide:** a number greater or equal to 0 representing the portamento time as a multiple of the BPM. Default: 0.
+- **glidefrom:** a number greater or equal to 0 representing the frequency in hertz the glide starts from; when 0 there's no glide. Default: 0.
+- **cutoff:** a number greater than 0 representing the filter cutoff in hertz. Default: 1200.
+- **q:** a number greater than 0 representing the resonance of the filter. Default: 4.
+- **contour:** a number between 0 and 8 representing how many octaves the filter envelope opens above the cutoff. Default: 2.
+- **lforate:** a number greater or equal to 0 representing the LFO frequency in hertz; when 0 the LFO is off. Default: 0.
+- **lfowave:** the wave of the LFO, 0 (sine) or 1 (square, for trills). Default: 0.
+- **lfopitch:** a number greater or equal to 0 representing the LFO pitch depth in cents. Default: 0.
+- **lfofilter:** a number greater or equal to 0 representing the LFO filter depth in hertz. Default: 0.
+- **shrate:** a number between 0 and 50 representing the sample & hold rate in hertz; when greater than 0 it replaces the filter contour. Default: 0.
+- **shdepth:** a number greater or equal to 0 representing the sample & hold depth in hertz around the cutoff. Default: 0.
+- **ringmod:** a number between 0 and 1 representing the level of the ring modulation of the two oscillators. Default: 0.
+- **drive:** a number between 0 and 1 representing the amount of soft clip drive. Default: 0.
+- **amplitude:** a number between 0 and 1 representing the amplitude. Default: 1.
 - **pan:** a number between -1 and 1 representing the position of the sound in the stereo spectrum. Default: 0.
 - **delaytime:** a number greater or equal to 0 representing the delay time as a multiple of the BPM, when 0, there's no delay. Default: 0.
 - **feedback:** a number between 0 and 0.9 to control the delay's feedback. Default: 0.5.
@@ -555,6 +534,63 @@ Parameters:
 - **twoattack:** a number greater or equal to 0 representing the attack time of the second modulator as a multiple of the BPM. Default: 12.
 - **twosustain:** a number greater or equal to 0 representing the sustain time of the second modulator as a multiple of the BPM. Default: 0.
 - **tworelease:** a number greater or equal to 0 representing the release time of the second modulator as a multiple of the BPM. Default: 3.
+- **pan:** a number between -1 and 1 representing the position of the sound in the stereo spectrum. Default: 0.
+- **delaytime:** a number greater or equal to 0 representing the delay time as a multiple of the BPM, when 0, there's no delay. Default: 0.
+- **feedback:** a number between 0 and 0.9 to control the delay's feedback. Default: 0.5.
+
+### seven_fm
+
+A carrier and **seven parallel sine modulators**, each pitched as a multiple of the
+carrier and each with its own LFO slowly waving that modulator's depth — made for long,
+slowly shifting drones. With the default values only the first two modulators are
+audible (the other five sit at depth 0); switch them on one by one and listen.
+
+Parameters:
+
+- **frequency:** a number greater than 0 representing the frequency in hertz. Default: 600.
+- **attack:** a number greater or equal to 0 representing the attack time as a multiple of the BPM. Default: 0.
+- **sustain:** a number greater or equal to 0 representing the sustain time as a multiple of the BPM. Default: 2.
+- **release:** a number greater or equal to 0 representing the release time as a multiple of the BPM. Default: 2.
+- **amplitude:** a number between 0 and 1 representing the amplitude. Default: 1.
+- **modone:** a number greater than 0 representing the frequency of the first modulator as a multiple of the carrier. Default: 0.125.
+- **depthone:** a number greater or equal to 0 representing the depth of the modulation of the first modulator. Default: 900.
+- **lfoone:** a number greater than 0 representing the frequency of the first LFO in hertz. Default: 0.15.
+- **modtwo:** a number greater than 0 representing the frequency of the second modulator as a multiple of the carrier. Default: 3.
+- **depthtwo:** a number greater or equal to 0 representing the depth of the modulation of the second modulator. Default: 1700.
+- **lfotwo:** a number greater than 0 representing the frequency of the second LFO in hertz. Default: 0.45.
+- **modthree / modfour / modfive / modsix / modseven:** a number greater than 0 representing that modulator's frequency as a multiple of the carrier. Default: 1.
+- **depththree / depthfour / depthfive / depthsix / depthseven:** a number greater or equal to 0 representing that modulator's depth. Default: 0 (off).
+- **lfothree / lfofour / lfofive / lfosix / lfoseven:** a number greater than 0 representing that modulator's LFO frequency in hertz. Default: 1.
+- **pan:** a number between -1 and 1 representing the position of the sound in the stereo spectrum. Default: 0.
+- **delaytime:** a number greater or equal to 0 representing the delay time as a multiple of the BPM, when 0, there's no delay. Default: 0.
+- **feedback:** a number between 0 and 0.9 to control the delay's feedback. Default: 0.5.
+
+### overtone_drone
+
+A sustained drone built the way Éliane Radigue's sources describe her sound (this one
+came out of the research corpus, via PR #3): a fixed, **deliberately understated
+fundamental** whose natural harmonics carry the music, each partial voiced as a **pair
+of sines a few cents apart** so they beat against each other. The beating comes from
+detuning, not vibrato — matching her avoidance of gestural pitch-writing. Defaults sit
+pianissimo on purpose.
+
+```
+pulse 60;
+overtone_drone frequency: 57, partials: 10, detune: 6, fundamental: 0.35, attack: 2, sustain: 14, release: 6, amplitude: 0.7;
+wait 22;
+```
+
+Parameters:
+
+- **frequency:** a number greater than 0 representing the fixed fundamental in hertz. Default: 55.
+- **partials:** an integer between 1 and 32, how many natural harmonics to stack. Default: 8.
+- **detune:** a number greater or equal to 0 representing the micro-detuning within each beating pair, in cents; a few cents gives the slow shimmer, larger values beat faster. Default: 5.
+- **tilt:** a number greater or equal to 0, the overtone roll-off exponent (partial gain ~ 1 / harmonic^tilt). Default: 1.
+- **fundamental:** a number between 0 and 1, the level of the 1st partial — kept low so the overtones dominate. Default: 0.4.
+- **attack:** a number greater or equal to 0 representing the attack time as a multiple of the BPM. Default: 0.
+- **sustain:** a number greater or equal to 0 representing the sustain time as a multiple of the BPM. Default: 8.
+- **release:** a number greater or equal to 0 representing the release time as a multiple of the BPM. Default: 4.
+- **amplitude:** a number between 0 and 1 representing the amplitude. Default: 0.5.
 - **pan:** a number between -1 and 1 representing the position of the sound in the stereo spectrum. Default: 0.
 - **delaytime:** a number greater or equal to 0 representing the delay time as a multiple of the BPM, when 0, there's no delay. Default: 0.
 - **feedback:** a number between 0 and 0.9 to control the delay's feedback. Default: 0.5.
@@ -706,7 +742,7 @@ In order to add your own samples:
 
 ## adding your own functions
 
-In order to add your own functions to *éliane*, you have to go inside the 'js' folder and find the file 'functions_register.js', there, you can write your function(s), there are just a couple of rules for it to work:
+In order to add your own functions to *éliane*, open `engine/shared/functions_register.js` and write your function(s) there (they become available to the browser **and** the Node renderer automatically), there are just a couple of rules for it to work:
 
 - Be **careful** with your ears as you design your sounds.
 - All functions MUST receive a **nextEvent** argument, in order to implement the mechanism that will keep the sequence going.
@@ -735,8 +771,141 @@ my_function a: 123, c: -23;
 
 You will have in scope a 'context' constant that you can use to create your nodes and at the end you can just connect everything to the 'context.destination'.
 
-Also, you'll have several other utilities that you can check out at the 'context_utilities.js' file in the same folder.
+Also, you'll have several other utilities in scope: the shared audio helpers (`pulseToSeconds`, `createOSC`, `createEnvelope`, `generateWhiteNoise`, `ringMod`, `setPan`) come from `engine/shared/audio-helpers.js`, and the browser wiring that provides them lives in `ui/js/context_utilities.js`.
 
 Just remember, **be careful** with your ears.
 
 
+
+## compile from CLI (Node.js)
+
+If you want to use *éliane* without the frontend, you can compile any script into the same sequence event JSON used by the browser runtime:
+
+Install dependencies first:
+
+```bash
+npm install
+```
+
+```bash
+node cli/eliane-compile.js path/to/piece.eliane
+```
+
+Write to file:
+
+```bash
+node cli/eliane-compile.js path/to/piece.eliane --out piece.sequence.json
+```
+
+Include AST in output:
+
+```bash
+node cli/eliane-compile.js path/to/piece.eliane --ast --out piece.compile.json
+```
+
+You can also read from STDIN:
+
+```bash
+echo 'pulse 60; simple_wave frequency: 220; wait 1;' | node cli/eliane-compile.js -
+```
+
+## render WAV from CLI (Node.js)
+
+You can render `.eliane` scripts headlessly and write a WAV file:
+
+```bash
+node cli/eliane-render.js path/to/piece.eliane --out piece.wav
+```
+
+With options:
+
+```bash
+node cli/eliane-render.js path/to/piece.eliane --out piece.wav --sample-rate 44100 --channels 2 --tail 3
+```
+
+From STDIN:
+
+```bash
+echo 'pulse 60; simple_wave frequency: 220, sustain: 1, release: 1; wait 2;' | node cli/eliane-render.js - --out test.wav
+```
+
+### headless parity caveats
+
+- The headless renderer uses an offline Node audio backend and schedules events by absolute timeline position.
+- Browser-only UI behavior (meters, DOM feedback, play/stop buttons) is not part of headless rendering.
+- Stereo pan is currently treated as passthrough in Node (no spatial panner implementation in the selected backend), so rendered tone placement can differ from browser playback. The browser's **render** button doesn't have this limitation — it renders with the browser's own Web Audio engine.
+- `simple_sequence` schedules its sub-events with real-time timers, so those sub-events don't land correctly in offline renders (Node or browser).
+
+## the `eliane` command
+
+The three CLIs are also reachable through a single dispatcher:
+
+```bash
+node cli/eliane.js compile path/to/piece.eliane
+node cli/eliane.js render  path/to/piece.eliane --out piece.wav
+node cli/eliane.js repl
+```
+
+(If installed/linked, the same commands are available as `eliane compile|render|repl`.)
+
+## REPL
+
+Live-code *éliane* from the terminal:
+
+```bash
+npm run repl
+```
+
+Type statements one per line — each is compiled immediately for feedback (a line that
+fails to compile is ignored so the buffer stays valid). Commands start with `:`
+
+```
+éliane> pulse 60;
+éliane> simple_wave frequency: 220, sustain: 1, release: 1;
+éliane> wait 1;
+éliane> :play                 # render the current script and play it
+éliane> :render out.wav       # write the current script to a WAV
+éliane> :show / :clear / :quit
+```
+
+Because Web Audio is browser-only, `:play` renders to a temp WAV and hands it to a system
+audio player (`ffplay`, `afplay`, `aplay`/`paplay`, or PowerShell). Override with the
+`ELIANE_PLAYER` environment variable; if no player is found it prints the rendered path.
+
+## use as a library
+
+The engine is embeddable in any Node program:
+
+```js
+const eliane = require("eliane"); // or require("./engine")
+
+const compiled = eliane.compile("pulse 60; simple_wave frequency: 220; wait 1;");
+console.log(compiled.event_count, compiled.timeline);
+
+const wav = await eliane.renderToWav("pulse 60; simple_wave frequency: 220; wait 1;");
+// -> a WAV Buffer you can write to disk or stream
+```
+
+Exports: `compile`, `buildTimeline`, `planTimeline`, `renderOfflineSequence`, `renderToBuffer`, `renderToWav`, `encodeWav`, `version`.
+
+## project layout
+
+```
+engine/   the language, instruments, Node renderer, and the library API
+ui/        the browser app (served from /ui/)
+cli/       compile / render / repl command-line tools
+samples/   WAV sample banks used by the renderer
+tests/     node:test suites
+```
+
+To run the browser version locally:
+
+```bash
+npm start                # serves the repo root and opens http://localhost:8000/ui/
+python3 -m http.server   # ...or any static server pointed at the repo root works too
+```
+
+See `CLAUDE.md` for the architecture and the rule about the single-sourced shared scripts.
+The project's ethic is formalized in [`ETHOS.md`](./ETHOS.md), and [`ROADMAP.md`](./ROADMAP.md)
+traces planned work back to user stories and to that ethic.
+Research about Éliane Radigue herself is being handed off to a separate `eliane-radigue` repository (`scripts/extract-research.sh` prepares the split); until that happens it lives in `research/`.

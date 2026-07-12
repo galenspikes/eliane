@@ -7,6 +7,7 @@ const { createNodeConstructors } = require("./node-constructors");
 const { createAudioHelpers } = require("../shared/audio-helpers");
 const { registerCoreUtilities } = require("../shared/core-utilities");
 const { loadFunctions } = require("../shared/load-shared");
+const { planOfflineRender } = require("../shared/render-plan");
 
 async function loadSampleBanks(context, repoRoot) {
     const sampleIndexPath = path.join(repoRoot, "samples", "samples.json");
@@ -29,40 +30,6 @@ async function loadSampleBanks(context, repoRoot) {
         banks.push(bank);
     }
     return banks;
-}
-
-function estimateEventDurationSeconds(event, sampleBanks) {
-    const args = event.args || {};
-    const bpmUnitSeconds = event.bpm / 1000;
-    const adsr = ((args.attack || 0) + (args.sustain || 0) + (args.release || 0)) * bpmUnitSeconds;
-    const duration = (args.duration || 0) * bpmUnitSeconds;
-    const slide = (args.slidetime || 0) * bpmUnitSeconds;
-    const modEnvelope = ((args.modattack || 0) + (args.modsustain || 0) + (args.modrelease || 0)) * bpmUnitSeconds;
-    const delayTail = (args.delaytime || 0) * bpmUnitSeconds * 4;
-
-    if (event.functionName === "playSample") {
-        const bank = args.bank || 0;
-        const sample = args.sample || 0;
-        const rate = Math.abs(args.rate || 1) || 1;
-        const sampleDuration = sampleBanks[bank] && sampleBanks[bank][sample] ? sampleBanks[bank][sample].duration / rate : 0;
-        return Math.max(sampleDuration, adsr, duration, modEnvelope) + delayTail;
-    }
-
-    if (event.functionName === "loopSample" || event.functionName === "loopSampleLfo") {
-        return Math.max(duration, adsr) + delayTail;
-    }
-
-    if (event.functionName === "slideSample") {
-        return Math.max(slide, adsr) + delayTail;
-    }
-
-    if (event.functionName === "simpleSequence") {
-        const amount = Math.max(1, Math.floor(args.amount || 1));
-        const waitStep = (args.wait || 0) * bpmUnitSeconds;
-        return amount * waitStep + adsr + delayTail;
-    }
-
-    return Math.max(adsr, duration, modEnvelope, 0.05) + delayTail;
 }
 
 async function createFunctionsRegistry(context, sampleBanks) {
@@ -94,7 +61,8 @@ async function createFunctionsRegistry(context, sampleBanks) {
         GainNode: constructors.GainNode,
         BiquadFilterNode: constructors.BiquadFilterNode,
         OscillatorNode: constructors.OscillatorNode,
-        StereoPannerNode: constructors.StereoPannerNode
+        StereoPannerNode: constructors.StereoPannerNode,
+        WaveShaperNode: constructors.WaveShaperNode
     });
 
     loadFunctions(runtime);
@@ -109,22 +77,7 @@ async function renderOfflineSequence(sequence, options = {}) {
     const prepContext = new OfflineAudioContext(channels, sampleRate, sampleRate);
     const sampleBanks = await loadSampleBanks(prepContext, repoRoot);
 
-    let cursorMs = 0;
-    const planned = sequence.map((event) => {
-        cursorMs += event.wait;
-        return {
-            ...event,
-            startsAtSeconds: cursorMs / 1000
-        };
-    });
-
-    const estimateEnd = planned.reduce((max, event) => {
-        const duration = estimateEventDurationSeconds(event, sampleBanks);
-        return Math.max(max, event.startsAtSeconds + duration);
-    }, 0);
-
-    const tailSeconds = options.tailSeconds == null ? 2 : options.tailSeconds;
-    const renderSeconds = Math.max(estimateEnd + tailSeconds, 1);
+    const { planned, renderSeconds } = planOfflineRender(sequence, sampleBanks, { tailSeconds: options.tailSeconds });
     const length = Math.ceil(renderSeconds * sampleRate);
     const context = new OfflineAudioContext(channels, length, sampleRate);
     const banks = await loadSampleBanks(context, repoRoot);

@@ -7,7 +7,8 @@ Guidance for working in this repository.
 **éliane** is a code-based function sequencer for electronic music: a tiny language
 whose statements schedule instrument function calls. This repo is the **engine** —
 the language, the instruments, the browser UI, the CLIs, and an embeddable library.
-(The Éliane Radigue research corpus lives in a separate `eliane-radigue` repo.)
+(The Éliane Radigue research corpus is being handed off to a separate `eliane-radigue`
+repo — `scripts/extract-research.sh` prepares the split; it currently still lives in `research/`.)
 
 ## Layout
 
@@ -17,7 +18,7 @@ engine/                 # the engine — consumable independently of the browser
   compile.js            # Node compiler: runs the interpreter in a vm context
   shared/
     interpreter.js      # the language: lexer / giveMeMyAST / transformer  (KEPT VERBATIM)
-    functions_register.js # the 22 instruments                              (KEPT VERBATIM)
+    functions_register.js # the instruments (bodies KEPT VERBATIM; new ones may be appended)
     timeline.js         # buildTimeline / planTimeline (UMD: Node + window)
     audio-helpers.js    # createAudioHelpers factory (UMD: Node + window)
     core-utilities.js   # a_z_rotate registration (UMD: Node + window)
@@ -26,7 +27,7 @@ engine/                 # the engine — consumable independently of the browser
   audio/
     node-offline-adapter.js # offline render via web-audio-engine
     node-constructors.js    # web-audio-engine node shims
-  runtime/browser-runtime.js # browser setTimeout scheduler
+  runtime/browser-runtime.js # drift-correcting playback scheduler (UMD: Node + window)
 ui/                     # browser app glue (non-engine)
   index.html            # loads engine/shared scripts + ui/js via <script>
   js/                   # globals, context_utilities (audio init + meters), compile-browser, examples, app
@@ -36,6 +37,8 @@ cli/
   eliane-compile.js, eliane-render.js, eliane-repl.js
 samples/                # WAV sample banks (needed by the Node renderer + playSample)
 tests/                  # node:test
+ETHOS.md                # the project ethic, as numbered principles (E1-E8)
+ROADMAP.md              # user stories + phased roadmap; items cite ethos principles
 ```
 
 ## The one rule that matters
@@ -59,11 +62,13 @@ deliberate design that keeps the browser and Node paths from drifting.
 
 ```bash
 npm install
+npm start                # zero-dependency local server + opens /ui/
 npm test                 # node:test
 npm run lint             # eslint (warnings ok; errors fail CI)
 npm run render -- <file> --out out.wav
 npm run repl             # interactive REPL
 node cli/eliane.js compile -   # via stdin
+npm run measure-drift    # scheduler accuracy check in headless Chromium (needs playwright-core, see script header)
 
 # Browser UI: serve the repo root and open /ui/index.html
 python3 -m http.server   # then visit http://localhost:8000/ui/

@@ -2507,6 +2507,390 @@ function slideSample(nextEvent, {bank = 2, sample = 6, startrate = 1, endrate = 
     }
 }
 
+
+/*
+ odyssey_voice
+    An ARP Odyssey inspired duophonic voice: two oscillators (sawtooth or square), a
+    resonant 12dB/octave low pass filter (2 poles, just like the white face MkI's 4023)
+    with an ADSR contour, sample & hold on the cutoff, an LFO routable to pitch and
+    filter, ring modulation of the two oscillators, a white noise mix and a soft clip
+    drive. The envelope has a real decay stage and a sustain LEVEL, both exponential.
+    frequency: a number greater than 0 representing the frequency of the first oscillator in hertz
+    frequencytwo: a number greater or equal to 0 representing the frequency of the second oscillator in hertz, when 0 the second oscillator follows 'frequency' (set it for duophony!)
+    detune: a number between -1200 and 1200 representing the detune of the second oscillator in cents
+    waveone: the wave of the first oscillator --> 0 (sawtooth) or 1 (square)
+    wavetwo: the wave of the second oscillator --> 0 (sawtooth) or 1 (square)
+    mix: a number between 0 and 1 representing the oscillator balance, 0 is all first, 1 is all second
+    noise: a number between 0 and 1 representing the white noise level
+    attack: a number greater or equal to 0 representing the attack time as a multiple of the BPM
+    decay: a number greater or equal to 0 representing the decay time as a multiple of the BPM
+    sustain: a number greater or equal to 0 representing the sustain time as a multiple of the BPM
+    sustainlevel: a number between 0 and 1 representing the level held during the sustain time
+    release: a number greater or equal to 0 representing the release time as a multiple of the BPM
+    glide: a number greater or equal to 0 representing the portamento time as a multiple of the BPM
+    glidefrom: a number greater or equal to 0 representing the frequency in hertz the glide starts from, when 0 there's no glide
+    cutoff: a number greater than 0 representing the filter cutoff in hertz
+    q: a number greater than 0 representing the resonance of the filter
+    contour: a number between 0 and 8 representing how many octaves the filter envelope opens above the cutoff
+    lforate: a number greater or equal to 0 representing the LFO frequency in hertz, when 0 the LFO is off
+    lfowave: the wave of the LFO --> 0 (sine) or 1 (square, for trills)
+    lfopitch: a number greater or equal to 0 representing the LFO pitch depth in cents
+    lfofilter: a number greater or equal to 0 representing the LFO filter depth in hertz
+    shrate: a number between 0 and 50 representing the sample & hold rate in hertz, when greater than 0 it replaces the filter contour
+    shdepth: a number greater or equal to 0 representing the sample & hold depth in hertz around the cutoff
+    ringmod: a number between 0 and 1 representing the level of the ring modulation of the two oscillators
+    drive: a number between 0 and 1 representing the amount of soft clip drive
+    amplitude: a number between 0 and 1 representing the amplitude
+    pan: a number between -1 and 1 representing the position of the sound in the stereo spectrum
+    delaytime: a number greater or equal to 0 representing the delay time as a multiple of the BPM, when 0, there's no delay
+    feedback: a number between 0 and 0.9 to control the delay's feedback
+ */
+function odysseyVoice(nextEvent,{frequency = 110, frequencytwo = 0, detune = 8, waveone = 0, wavetwo = 1, mix = 0.5, noise = 0, attack = 0.05, decay = 0.3, sustain = 1, sustainlevel = 0.6, release = 0.5, glide = 0, glidefrom = 0, cutoff = 1200, q = 4, contour = 2, lforate = 0, lfowave = 0, lfopitch = 0, lfofilter = 0, shrate = 0, shdepth = 0, ringmod = 0, drive = 0, amplitude = 1, pan = 0, delaytime = 0, feedback = 0.5},bpm){
+    // initial validations
+    if(frequency <= 0){
+        throw new Error("'frequency' value for 'odyssey_voice' MUST be greater than 0");
+    }
+    if(frequencytwo < 0){
+        throw new Error("'frequencytwo' value for 'odyssey_voice' MUST be greater or equal to 0");
+    }
+    if(detune < -1200 || detune > 1200){
+        throw new Error("'detune' value for 'odyssey_voice' MUST be between -1200 and 1200");
+    }
+    if(waveone < 0 || waveone > 1 || waveone - parseInt(waveone) > 0){
+        throw new Error("invalid 'waveone' value for 'odyssey_voice', allowed values -> 0 (sawtooth) or 1 (square)");
+    }
+    if(wavetwo < 0 || wavetwo > 1 || wavetwo - parseInt(wavetwo) > 0){
+        throw new Error("invalid 'wavetwo' value for 'odyssey_voice', allowed values -> 0 (sawtooth) or 1 (square)");
+    }
+    if(mix < 0 || mix > 1){
+        throw new Error("'mix' value for 'odyssey_voice' MUST be between 0 and 1");
+    }
+    if(noise < 0 || noise > 1){
+        throw new Error("'noise' value for 'odyssey_voice' MUST be between 0 and 1");
+    }
+    if(attack < 0){
+        throw new Error("'attack' value for 'odyssey_voice' MUST be greater or equal to 0");
+    }
+    if(decay < 0){
+        throw new Error("'decay' value for 'odyssey_voice' MUST be greater or equal to 0");
+    }
+    if(sustain < 0){
+        throw new Error("'sustain' value for 'odyssey_voice' MUST be greater or equal to 0");
+    }
+    if(sustainlevel < 0 || sustainlevel > 1){
+        throw new Error("'sustainlevel' value for 'odyssey_voice' MUST be between 0 and 1");
+    }
+    if(release < 0){
+        throw new Error("'release' value for 'odyssey_voice' MUST be greater or equal to 0");
+    }
+    if(glide < 0){
+        throw new Error("'glide' value for 'odyssey_voice' MUST be greater or equal to 0");
+    }
+    if(glidefrom < 0){
+        throw new Error("'glidefrom' value for 'odyssey_voice' MUST be greater or equal to 0");
+    }
+    if(cutoff <= 0){
+        throw new Error("'cutoff' value for 'odyssey_voice' MUST be greater than 0");
+    }
+    if(q <= 0){
+        throw new Error("'q' value for 'odyssey_voice' MUST be greater than 0");
+    }
+    if(contour < 0 || contour > 8){
+        throw new Error("'contour' value for 'odyssey_voice' MUST be between 0 and 8");
+    }
+    if(lforate < 0){
+        throw new Error("'lforate' value for 'odyssey_voice' MUST be greater or equal to 0");
+    }
+    if(lfowave < 0 || lfowave > 1 || lfowave - parseInt(lfowave) > 0){
+        throw new Error("invalid 'lfowave' value for 'odyssey_voice', allowed values -> 0 (sine) or 1 (square)");
+    }
+    if(lfopitch < 0){
+        throw new Error("'lfopitch' value for 'odyssey_voice' MUST be greater or equal to 0");
+    }
+    if(lfofilter < 0){
+        throw new Error("'lfofilter' value for 'odyssey_voice' MUST be greater or equal to 0");
+    }
+    if(shrate < 0 || shrate > 50){
+        throw new Error("'shrate' value for 'odyssey_voice' MUST be between 0 and 50");
+    }
+    if(shdepth < 0){
+        throw new Error("'shdepth' value for 'odyssey_voice' MUST be greater or equal to 0");
+    }
+    if(ringmod < 0 || ringmod > 1){
+        throw new Error("'ringmod' value for 'odyssey_voice' MUST be between 0 and 1");
+    }
+    if(drive < 0 || drive > 1){
+        throw new Error("'drive' value for 'odyssey_voice' MUST be between 0 and 1");
+    }
+    if(amplitude < 0 || amplitude > 1){
+        throw new Error("'amplitude' value for 'odyssey_voice' MUST be between 0 and 1");
+    }
+    if(pan < -1 || pan > 1){
+        throw new Error("'pan' value for 'odyssey_voice' MUST be between -1 and 1");
+    }
+    if(delaytime < 0){
+        throw new Error("'delaytime' value for 'odyssey_voice' MUST be greater or equal to 0");
+    }
+
+    //the envelope timeline, cumulative and strictly increasing so the ramps never collide
+    const startsAt = context.currentTime;
+    const attackEndsAt = startsAt + Math.max(pulseToSeconds(attack,bpm), 0.003);
+    const decayEndsAt = attackEndsAt + Math.max(pulseToSeconds(decay,bpm), 0.003);
+    const sustainEndsAt = decayEndsAt + pulseToSeconds(sustain,bpm);
+    const noteEndsAt = sustainEndsAt + Math.max(pulseToSeconds(release,bpm), 0.003);
+    const clampCutoff = (value) => Math.min(Math.max(value, 20), context.sampleRate * 0.45);
+
+    //the two oscillators
+    const waves = ["sawtooth","square"];
+    const oscOne = createOSC(frequency, waves[waveone]);
+    const oscTwo = createOSC(frequencytwo || frequency, waves[wavetwo]);
+    oscTwo.detune.value = detune;
+
+    if(glide && glidefrom){//portamento into the note, both oscillators
+        const glideEndsAt = startsAt + pulseToSeconds(glide,bpm);
+        oscOne.frequency.setValueAtTime(glidefrom, startsAt);
+        oscOne.frequency.exponentialRampToValueAtTime(frequency, glideEndsAt);
+        oscTwo.frequency.setValueAtTime(glidefrom, startsAt);
+        oscTwo.frequency.exponentialRampToValueAtTime(frequencytwo || frequency, glideEndsAt);
+    }
+
+    //oscillator mixer --> filter (2 poles, 12dB per octave, just like the white face MkI)
+    const oscOneLevel = new GainNode(context, { gain : 1 - mix });
+    const oscTwoLevel = new GainNode(context, { gain : mix });
+    const LPF = new BiquadFilterNode(context, { type : 'lowpass', Q : q });
+    oscOne.connect(oscOneLevel).connect(LPF);
+    oscTwo.connect(oscTwoLevel).connect(LPF);
+
+    if(ringmod){//ring modulation: the second oscillator multiplies the first
+        const ringCarrier = new GainNode(context, { gain : 0 });
+        oscOne.connect(ringCarrier);
+        oscTwo.connect(ringCarrier.gain);
+        const ringLevel = new GainNode(context, { gain : ringmod });
+        ringCarrier.connect(ringLevel).connect(LPF);
+    }
+
+    if(noise){//white noise mixed in before the filter
+        const noiseSource = context.createBufferSource();
+        noiseSource.buffer = generateWhiteNoise(noteEndsAt - startsAt + 0.1);
+        const noiseLevel = new GainNode(context, { gain : noise });
+        noiseSource.connect(noiseLevel).connect(LPF);
+        noiseSource.start(startsAt);
+        noiseSource.stop(noteEndsAt + 0.05);
+    }
+
+    //filter movement
+    LPF.frequency.cancelScheduledValues(startsAt);
+    if(shrate && shdepth){//sample & hold: stepped random cutoff, the classic sci-fi burble
+        const stepSeconds = 1 / shrate;
+        let steps = 0;
+        for(let time = startsAt; time < noteEndsAt && steps < 5000; time += stepSeconds){
+            LPF.frequency.setValueAtTime(clampCutoff(cutoff + (Math.random() * 2 - 1) * shdepth), time);
+            steps += 1;
+        }
+    }else if(contour){//ADSR shaped contour, opening 'contour' octaves above the cutoff
+        const peakCutoff = clampCutoff(cutoff * Math.pow(2, contour));
+        const sustainCutoff = clampCutoff(cutoff * Math.pow(2, contour * sustainlevel));
+        LPF.frequency.setValueAtTime(clampCutoff(cutoff), startsAt);
+        LPF.frequency.exponentialRampToValueAtTime(peakCutoff, attackEndsAt);
+        LPF.frequency.exponentialRampToValueAtTime(sustainCutoff, decayEndsAt);
+        LPF.frequency.setValueAtTime(sustainCutoff, sustainEndsAt);
+        LPF.frequency.exponentialRampToValueAtTime(clampCutoff(cutoff), noteEndsAt);
+    }else{
+        LPF.frequency.setValueAtTime(clampCutoff(cutoff), startsAt);
+    }
+
+    if(lforate){//LFO to pitch (cents) and/or filter (hertz)
+        const lfo = createOSC(lforate, lfowave ? "square" : "sine");
+        if(lfopitch){
+            const pitchDepth = new GainNode(context, { gain : lfopitch });
+            lfo.connect(pitchDepth);
+            pitchDepth.connect(oscOne.detune);
+            pitchDepth.connect(oscTwo.detune);
+        }
+        if(lfofilter){
+            const filterDepth = new GainNode(context, { gain : lfofilter });
+            lfo.connect(filterDepth);
+            filterDepth.connect(LPF.frequency);
+        }
+        lfo.start(startsAt);
+        lfo.stop(noteEndsAt + 0.05);
+    }
+
+    //the ADSR: exponential curves, a real decay stage and a sustain LEVEL
+    const floor = 0.0001;
+    const peakLevel = Math.max(amplitude, floor);
+    const sustainGain = Math.max(amplitude * sustainlevel, floor);
+    const env = new GainNode(context, { gain : floor });
+    env.gain.cancelScheduledValues(startsAt);
+    env.gain.setValueAtTime(floor, startsAt);
+    env.gain.exponentialRampToValueAtTime(peakLevel, attackEndsAt);
+    env.gain.exponentialRampToValueAtTime(sustainGain, decayEndsAt);
+    env.gain.setValueAtTime(sustainGain, sustainEndsAt);
+    env.gain.exponentialRampToValueAtTime(floor, noteEndsAt);
+    env.gain.linearRampToValueAtTime(0, noteEndsAt + 0.01);
+    LPF.connect(env);
+
+    //drive: a tanh soft clip to lean on, the analog dirt
+    let voiceOut = env;
+    if(drive){
+        const curve = new Float32Array(1024);
+        const hardness = 1 + drive * 24;
+        for(let i = 0; i < curve.length; i++){
+            const x = (i / (curve.length - 1)) * 2 - 1;
+            curve[i] = Math.tanh(hardness * x) / Math.tanh(hardness);
+        }
+        const shaper = new WaveShaperNode(context, { curve, oversample : "4x" });
+        env.connect(shaper);
+        voiceOut = shaper;
+    }
+
+    const panner = setPan(pan);//panner
+    const splitter = context.createChannelSplitter(2);//this will split the signal in two channels
+    panner.connect(splitter);//then we connect the panner to the splitter
+    //the split signal goes into the analyzers
+    splitter.connect(analyserLeft,0);//left
+    splitter.connect(analyserRight,1);//right
+
+    //voice --> panner --> destination (stereo output)
+    voiceOut.connect(panner).connect(context.destination);
+
+    if(delaytime){//if delaytime is greater than 0
+        if(feedback < 0 || feedback > 0.9){//we validate the feedback
+            throw new Error("'feedback' value for 'odyssey_voice' MUST be between 0 and 0.9");
+        }
+        const delay = new DelayNode(context, { maxDelayTime : pulseToSeconds(delaytime,bpm) });//delay node
+        delay.delayTime.value = pulseToSeconds(delaytime,bpm);//we assign the value
+        const feedBack = new GainNode(context, { gain : amplitude * feedback });//and create a gain node for the effect
+
+        //then we create the feedback loop
+        voiceOut.connect(delay).connect(feedBack).connect(delay);
+
+        //and connect the delay to the destination (stereo output)
+        feedBack.connect(panner).connect(context.destination);
+    }
+
+    oscOne.start(startsAt);
+    oscTwo.start(startsAt);
+    oscOne.stop(noteEndsAt + 0.05);
+    oscTwo.stop(noteEndsAt + 0.05);
+
+    if(nextEvent){
+        nextFunction(nextEvent);
+    }
+}
+
+/*
+ overtone_drone
+    A sustained drone built the way Éliane Radigue's sources describe her sound:
+    a fixed, deliberately understated fundamental whose natural harmonics carry
+    the music, with each partial voiced as a PAIR of sines a few cents apart so
+    they beat against each other ("when held, these 'out of tune' pitches produce
+    patterns of interference, or beats, that can sound like a distinct note" —
+    IRCAM workcourse on Occam Delta XV). Beating comes from the detuning, not from
+    vibrato/glissando, matching her avoidance of gestural pitch-writing.
+
+    frequency: the fixed fundamental in hertz (a number greater than 0)
+    partials: how many harmonics to stack, 1..32 (integer)
+    detune: micro-detuning within each beating pair, in cents (>= 0); small values
+        (a few cents) give the slow shimmer, larger values beat faster
+    tilt: overtone roll-off exponent; partial gain ~ 1 / harmonic^tilt (>= 0)
+    fundamental: level of the 1st partial, 0..1; kept low so overtones dominate
+        ("if the fundamental is played too insistently, it ... wipes out the whole
+        filigreed world")
+    attack/sustain/release: envelope times as multiples of the CURRENT bpm (>= 0)
+    amplitude: overall level, 0..1 (defaults low — her music lives pianissimo–piano)
+    pan: stereo position, -1..1
+    delaytime: delay time as a multiple of the bpm (0 = no delay)
+    feedback: delay feedback, 0..0.9
+ */
+function overtoneDrone(nextEvent, {frequency = 55, partials = 8, detune = 5, tilt = 1, fundamental = 0.4, attack = 0, sustain = 8, release = 4, amplitude = 0.5, pan = 0, delaytime = 0, feedback = 0.5}, bpm){
+    // initial validations
+    if(frequency <= 0){
+        throw new Error("'frequency' value for 'overtone_drone' MUST be greater than 0");
+    }
+    if(partials < 1 || partials > 32 || partials - parseInt(partials) > 0){
+        throw new Error("'partials' value for 'overtone_drone' MUST be an integer between 1 and 32");
+    }
+    if(detune < 0){
+        throw new Error("'detune' value for 'overtone_drone' MUST be greater or equal to 0");
+    }
+    if(tilt < 0){
+        throw new Error("'tilt' value for 'overtone_drone' MUST be greater or equal to 0");
+    }
+    if(fundamental < 0 || fundamental > 1){
+        throw new Error("'fundamental' value for 'overtone_drone' MUST be between 0 and 1");
+    }
+    if(attack < 0){
+        throw new Error("'attack' value for 'overtone_drone' MUST be greater or equal to 0");
+    }
+    if(sustain < 0){
+        throw new Error("'sustain' value for 'overtone_drone' MUST be greater or equal to 0");
+    }
+    if(release < 0){
+        throw new Error("'release' value for 'overtone_drone' MUST be greater or equal to 0");
+    }
+    if(amplitude < 0 || amplitude > 1){
+        throw new Error("'amplitude' value for 'overtone_drone' MUST be between 0 and 1");
+    }
+    if(pan < -1 || pan > 1){
+        throw new Error("'pan' value for 'overtone_drone' MUST be between -1 and 1");
+    }
+    if(delaytime < 0){
+        throw new Error("'delaytime' value for 'overtone_drone' MUST be greater or equal to 0");
+    }
+
+    const env = createEnvelope(amplitude,attack,sustain,release,bpm);//master envelope (applies amplitude)
+
+    const panner = setPan(pan);//panner
+    const splitter = context.createChannelSplitter(2);//split the signal in two channels
+    panner.connect(splitter);
+    splitter.connect(analyserLeft,0);//left
+    splitter.connect(analyserRight,1);//right
+
+    //stack --> envelope --> panner --> destination (stereo output)
+    env.connect(panner).connect(context.destination);
+
+    if(delaytime){//optional delay, same scheme as the other instruments
+        if(feedback < 0 || feedback > 0.9){
+            throw new Error("'feedback' value for 'overtone_drone' MUST be between 0 and 0.9");
+        }
+        const delay = new DelayNode(context, { maxDelayTime : pulseToSeconds(delaytime,bpm) });
+        delay.delayTime.value = pulseToSeconds(delaytime,bpm);
+        const feedBack = new GainNode(context, { gain : amplitude * feedback });
+        env.connect(delay).connect(feedBack).connect(delay);
+        feedBack.connect(panner).connect(context.destination);
+    }
+
+    //per-partial weights: 1/h^tilt, with the fundamental held back
+    const weights = [];
+    let total = 0;
+    for(let h = 1; h <= partials; h++){
+        const w = (h === 1 ? fundamental : 1) / Math.pow(h, tilt);
+        weights.push(w);
+        total += w;
+    }
+
+    const stopAt = context.currentTime + pulseToSeconds(attack,bpm) + pulseToSeconds(sustain,bpm) + pulseToSeconds(release,bpm);
+    const spread = Math.pow(2, (detune / 2) / 1200);//half the cents up, half down
+
+    for(let h = 1; h <= partials; h++){
+        const base = frequency * h;//natural harmonic
+        const pairGain = (total > 0 ? weights[h - 1] / total : 0) / 2;//normalized, split across the pair
+        //two sines a few cents apart -> beating
+        [base * spread, base / spread].forEach((f) => {
+            const osc = createOSC(f, "sine");
+            const gain = new GainNode(context, { gain : pairGain });
+            osc.connect(gain).connect(env);
+            osc.start(context.currentTime);
+            osc.stop(stopAt);
+        });
+    }
+
+    if(nextEvent){
+        nextFunction(nextEvent);
+    }
+}
+
 functions = {
     sillyTestSynth,
     simpleWave,
@@ -2529,5 +2913,7 @@ functions = {
     playSample,
     loopSample,
     loopSampleLfo,
-    slideSample
+    slideSample,
+    odysseyVoice,
+    overtoneDrone
 };//we add all the functions to the global register

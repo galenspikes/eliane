@@ -36,12 +36,26 @@ function createNodeConstructors(context) {
         return ctx.createGain();
     }
 
+    function WaveShaperNode(ctx, opts = {}) {
+        const node = ctx.createWaveShaper();
+        if (opts.curve) node.curve = opts.curve;
+        if (opts.oversample) {
+            try {
+                node.oversample = opts.oversample;
+            } catch {
+                // web-audio-engine may not support oversampling; shaping still applies
+            }
+        }
+        return node;
+    }
+
     return {
         OscillatorNode,
         GainNode,
         BiquadFilterNode,
         DelayNode,
-        StereoPannerNode
+        StereoPannerNode,
+        WaveShaperNode
     };
 }
 

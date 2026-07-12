@@ -16,8 +16,8 @@ module.exports = [
     },
     js.configs.recommended,
     {
-        // Node CommonJS: engine internals, CLIs, tests, root config files
-        files: ["engine/**/*.js", "cli/**/*.js", "tests/**/*.js", "*.config.js"],
+        // Node CommonJS: engine internals, CLIs, tests, scripts, root config files
+        files: ["engine/**/*.js", "cli/**/*.js", "tests/**/*.js", "scripts/**/*.js", "*.config.js"],
         languageOptions: {
             ecmaVersion: 2022,
             sourceType: "commonjs",
@@ -29,7 +29,14 @@ module.exports = [
     },
     {
         // UMD shared modules guard module/window with typeof — allow both worlds
-        files: ["engine/shared/timeline.js", "engine/shared/audio-helpers.js", "engine/shared/core-utilities.js"],
+        files: [
+            "engine/shared/timeline.js",
+            "engine/shared/audio-helpers.js",
+            "engine/shared/core-utilities.js",
+            "engine/shared/render-plan.js",
+            "engine/shared/wav-encode.js",
+            "engine/runtime/browser-runtime.js"
+        ],
         languageOptions: {
             ecmaVersion: 2022,
             sourceType: "script",
@@ -40,7 +47,6 @@ module.exports = [
         // Browser global scripts + vm/script-loaded shared files use ambient globals
         files: [
             "ui/js/**/*.js",
-            "engine/runtime/browser-runtime.js",
             "engine/shared/interpreter.js",
             "engine/shared/functions_register.js"
         ],

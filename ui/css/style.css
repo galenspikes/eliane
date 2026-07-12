@@ -44,10 +44,13 @@ textarea{
     height:calc(100vh - 40px);
     display:flex;
     flex-direction:column;
-    justify-content: space-between;
+    gap:16px;
+    overflow-y:auto; /* the panel scrolls; sections never shrink into each other */
+}
+.right-panel > section{
+    flex-shrink:0;
 }
 .info{
-    min-height:20vh;
     text-align:right;
 }
 .info h1{
@@ -65,10 +68,28 @@ textarea{
     margin-top:10px;
 }
 
+.info .example-select{
+    -webkit-appearance:none;
+    appearance:none;
+    display:block;
+    width:100%;
+    margin-top:10px;
+    background-color:transparent;
+    border:1px dashed #eee;
+    border-radius:0;
+    color:#ddd;
+    padding:6px;
+    font-family:monospace;
+    cursor:pointer;
+}
+.info .example-select option{
+    background-color:#111;
+}
 .info p{
     text-align:left;
     padding-top:10px;
     color:#ddd;
+    font-size:0.85em;
 }
 .info .error{
     color:#f00;
@@ -85,13 +106,75 @@ textarea{
     border:2px solid white;
     color:white;
     border-radius:10px;
-    width:45%;
-    padding:20px 0;
-    font-family:monospace; 
+    width:30%;
+    padding:12px 0;
+    font-family:monospace;
     cursor:pointer;
     transition: background-color 0.5s;
 }
 .buttons button:hover{
+    background-color:#222;
+}
+.position-bar{
+    height:8px;
+    padding:3px;
+    border:1px dashed #eee;
+}
+.position-bar div{
+    width:0%;
+    height:100%;
+    background-color:#0f0;
+}
+.position-readout{
+    padding-top:6px;
+    color:#ddd;
+    font-size:0.85em;
+    text-align:right;
+    min-height:1.2em;
+}
+.master input{
+    display:block;
+    width:100%;
+    accent-color:#0f0;
+    background-color:transparent;
+    cursor:pointer;
+}
+.scores select{
+    -webkit-appearance:none;
+    appearance:none;
+    display:block;
+    width:100%;
+    background-color:transparent;
+    border:1px dashed #eee;
+    border-radius:0;
+    color:#ddd;
+    padding:8px 6px;
+    font-family:monospace;
+    cursor:pointer;
+}
+.scores select option{
+    background-color:#111;
+}
+.score-actions{
+    display:flex;
+    justify-content: space-between;
+    margin-top:8px;
+}
+.score-actions button{
+    -webkit-appearance:none;
+    appearance:none;
+    display:block;
+    background-color:transparent;
+    border:1px solid white;
+    color:white;
+    border-radius:6px;
+    width:45%;
+    padding:8px 0;
+    font-family:monospace;
+    cursor:pointer;
+    transition: background-color 0.5s;
+}
+.score-actions button:hover{
     background-color:#222;
 }
 .meters{
@@ -100,14 +183,14 @@ textarea{
 }
 .meter{
     width:calc(45% - 20px);
-    height:320px;
-    padding:10px;
+    height:150px;
+    padding:8px;
     border:1px dashed #eee;
     display:flex;
     flex-direction: column-reverse;
 }
 .meter div{
-    flex-basis: calc(275px / 10); /*320px - 45px(margin top in every div from the second on) --> 275px*/
+    flex:1 1 auto;
     background-color:#0f0;
     opacity:0;
 }
@@ -115,7 +198,7 @@ textarea{
     opacity:1;
 }
 .meter div:not(:last-child){
-    margin-top:5px;
+    margin-top:4px;
 }
 .meter div:nth-child(7),
 .meter div:nth-child(8){

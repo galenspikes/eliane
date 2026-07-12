@@ -23,13 +23,15 @@ function createCompilerRuntime() {
         console
     };
 
-    registerCoreUtilities({ variables: runtime.variables, utilities: runtime.utilities });
     return runtime;
 }
 
 function compile(code, options = {}) {
     const runtime = createCompilerRuntime();
     const context = vm.createContext(runtime);
+    // register against the vm context so a_z_rotate writes to the `variables`
+    // object the transformer is currently using (it rebinds it on every compile)
+    registerCoreUtilities({ utilities: context.utilities, getVariables: () => context.variables });
     runInterpreter(context);
 
     const tokens = context.lexer(code);

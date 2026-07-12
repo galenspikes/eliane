@@ -12,9 +12,12 @@
     <script defer src="../engine/shared/timeline.js"></script>
     <script defer src="../engine/shared/audio-helpers.js"></script>
     <script defer src="../engine/shared/core-utilities.js"></script>
+    <script defer src="../engine/shared/render-plan.js"></script>
+    <script defer src="../engine/shared/wav-encode.js"></script>
     <script defer src="js/globals.js"></script>
     <script defer src="js/context_utilities.js"></script>
     <script defer src="js/compile-browser.js"></script>
+    <script defer src="js/render-browser.js"></script>
     <script defer src="../engine/shared/functions_register.js"></script>
     <script defer src="../engine/shared/interpreter.js"></script>
     <script defer src="js/examples.js"></script>
@@ -30,11 +33,29 @@
         <section class="info">
             <h1>éliane.</h1>
             <a class="docs" href="https://github.com/galenspikes/eliane" target="_blank">docs</a>
+            <select class="example-select" title="load an example score"></select>
             <p>loading...</p>
         </section>
         <section class="buttons">
-            <button class="play">play</button>
-            <button class="stop">stop</button>
+            <button class="play" title="ctrl/cmd + enter">play</button>
+            <button class="stop" title="esc (scheduled sound rings out)">stop</button>
+            <button class="render" title="render the score to a WAV file">render</button>
+        </section>
+        <section class="position">
+            <div class="position-bar"><div></div></div>
+            <p class="position-readout"></p>
+        </section>
+        <section class="master">
+            <input type="range" class="volume" min="0" max="100" value="100" title="master volume (a safety limiter sits after it)">
+        </section>
+        <section class="scores">
+            <select class="score-select">
+                <option value="">saved scores…</option>
+            </select>
+            <div class="score-actions">
+                <button class="save" title="save the editor's score under a name">save</button>
+                <button class="delete" title="delete the selected score">delete</button>
+            </div>
         </section>
         <section class="meters">
             <div class="meter">

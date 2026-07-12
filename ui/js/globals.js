@@ -4,10 +4,18 @@
 const textArea = document.querySelector("textarea");
 const playButton = document.querySelector(".play");
 const stopButton = document.querySelector(".stop");
+const renderButton = document.querySelector(".render");
 const metersLeft = document.querySelectorAll(".meter:first-child div");
 const metersRight = document.querySelectorAll(".meter:last-child div");
 const errorLog = document.querySelector(".info p");
 const zoomButtons = document.querySelectorAll(".font-size button");
+const positionBar = document.querySelector(".position-bar div");
+const positionReadout = document.querySelector(".position-readout");
+const volumeSlider = document.querySelector(".master .volume");
+const exampleSelect = document.querySelector(".example-select");
+const scoreSelect = document.querySelector(".score-select");
+const saveScoreButton = document.querySelector(".score-actions .save");
+const deleteScoreButton = document.querySelector(".score-actions .delete");
 
 
 /* SYSTEM STUFF */
@@ -42,10 +50,15 @@ function reportError(msg) {
     errorLog.innerText = msg;
 }
 
+let currentEventIndex = -1;//index of the last executed event, -1 before playback; read by the position display in app.js
+
 const runtime = createElianeBrowserRuntime({
     reportError,
     getFunctions: () => functions,
-    getSequence: () => sequence
+    getSequence: () => sequence,
+    onEvent: (index) => {
+        currentEventIndex = index;
+    }
 });
 
 /*
