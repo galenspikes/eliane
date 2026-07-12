@@ -142,9 +142,10 @@ research hand-off happens — see `docs/research-handoff.md` (from PR #2).
 | ⬜ | Make `simple_sequence` sub-events land in offline renders (they use real-time timers today, in Node and browser alike) | C4 | E1, E4 |
 | ✅ | Fixed a render crash (both backends) on any score with 2+ distinct dispatch times — suspends are now chained instead of all armed up front | C4 | E1, E4 |
 | ✅ | `the_room`'s reverb feedback gain capped defensively after finding it could drive loud/dense passages to non-finite output; both renderers detect and fail loudly on any residual non-finite output rather than silently corrupting the WAV (Node: confirmed via real NaN; browser: appears to self-silence internally, so this is a partial mitigation, not a full fix — documented in the README) | C4, C1 | E1, E4, E5 |
-| 💭 | Replace/repair the unmaintained `web-audio-engine` Node backend (lower priority now that the browser renders with real pan) | C4 | E4 |
+| ⬜ | Replace/repair the unmaintained `web-audio-engine` Node backend — every bug found in this phase (pan passthrough, the suspend crash, the reverb instability) traced back to this shim, never to real Web Audio; raised from 💭 to a real item since the pattern is now too consistent to call a one-off. Candidates: a better-maintained pure-JS Web Audio implementation, or driving a real headless browser (Playwright) for offline rendering instead of an emulation | C4 | E4 |
 | ⬜ | Cross-browser behavior test page for the known synthesis inconsistencies | C1 | E4, E5 |
 | 💭 | The old SuperCollider-as-engine idea: revisit only if Web Audio parity proves impossible | C4 | E6 (honesty about limits) |
+| 💭 | Desktop packaging (Electron/Tauri wrapping the existing UI) — pure distribution/UX convenience (double-click app vs `npm start` + a browser tab), doesn't touch the audio engine since it's still Chromium/WebView underneath. Considered and deliberately not pursued now: the reliability issues found this phase are in the Node *headless-render* shim, not in the browser Web Audio the live app already uses, so this wouldn't have fixed any of them | — | E7, E8 |
 
 ### phase 4 — ecosystem
 
