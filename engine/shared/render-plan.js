@@ -48,6 +48,13 @@
         return Math.max(adsr, duration, modEnvelope, 0.05) + delayTail;
     }
 
+    // must track createSpace's rt60 formula in engine/shared/audio-helpers.js —
+    // a reverb tail rings on after the piece's last event, so a render that
+    // doesn't know about it clips the decay
+    function roomTailSeconds(size) {
+        return 0.5 + size * 7;
+    }
+
     function planOfflineRender(sequence, sampleBanks, options = {}) {
         let cursorMs = 0;
         const planned = sequence.map((event) => {
@@ -63,7 +70,15 @@
             return Math.max(max, event.startsAtSeconds + duration);
         }, 0);
 
-        const tailSeconds = options.tailSeconds == null ? 2 : options.tailSeconds;
+        const roomTail = sequence.reduce((max, event) => {
+            if (event.functionName !== "theRoom") {
+                return max;
+            }
+            const size = event.args && event.args.size != null ? event.args.size : 0.6;
+            return Math.max(max, roomTailSeconds(size));
+        }, 0);
+
+        const tailSeconds = Math.max(options.tailSeconds == null ? 2 : options.tailSeconds, roomTail);
         return {
             planned,
             renderSeconds: Math.max(estimateEnd + tailSeconds, 1)

@@ -51,6 +51,7 @@ async function createFunctionsRegistry(context, sampleBanks) {
         generateWhiteNoise: helpers.generateWhiteNoise,
         ringMod: helpers.ringMod,
         setPan: helpers.setPan,
+        createSpace: helpers.createSpace,
         nextFunction: () => {},
         utilities,
         variables,
@@ -96,7 +97,16 @@ async function renderOfflineSequence(sequence, options = {}) {
         dispatchAt.get(key).push(event);
     }
 
-    uniqueTimes.forEach((time) => {
+    // web-audio-engine's OfflineAudioContext only tolerates one PENDING suspend
+    // at a time (calling suspend() again before the first has been reached
+    // throws "cannot schedule more than one suspend"), unlike real browsers,
+    // which allow arming several ahead of time. So suspends are chained: the
+    // next one is only armed from inside the previous one's resolved callback.
+    function armNextSuspend(index) {
+        if (index >= uniqueTimes.length) {
+            return;
+        }
+        const time = uniqueTimes[index];
         context.suspend(time).then(() => {
             const items = dispatchAt.get(Number(time.toFixed(6))) || [];
             items.forEach((event) => {
@@ -106,9 +116,11 @@ async function renderOfflineSequence(sequence, options = {}) {
                 }
                 fn(null, event.args, event.bpm);
             });
+            armNextSuspend(index + 1);//arm the next one before resuming past this point
             context.resume();
         });
-    });
+    }
+    armNextSuspend(0);
 
     const zeroStartEvents = dispatchAt.get(0) || [];
     zeroStartEvents.forEach((event) => {
@@ -120,6 +132,7 @@ async function renderOfflineSequence(sequence, options = {}) {
     });
 
     const rendered = await context.startRendering();
+    assertFiniteRender(rendered);
     return {
         rendered,
         sampleRate,
@@ -127,6 +140,31 @@ async function renderOfflineSequence(sequence, options = {}) {
     };
 }
 
+// the_room's reverb is built from feedback delay loops; under unusually loud
+// or dense passages they can still drive samples to non-finite values even
+// with a conservative feedback gain (a known, only partially mitigated
+// limitation — see createSpace in engine/shared/audio-helpers.js). The Node
+// backend surfaces this as literal NaN/Infinity; the WAV encoder would
+// otherwise silently zero/clamp that corruption into a plausible-looking but
+// wrong file, so this checks and fails loudly instead — a silent wrong render
+// is worse than a clear error.
+function assertFiniteRender(rendered) {
+    for (let channel = 0; channel < rendered.numberOfChannels; channel++) {
+        const data = rendered.getChannelData(channel);
+        for (let i = 0; i < data.length; i++) {
+            if (!Number.isFinite(data[i])) {
+                throw new Error(
+                    "the Node renderer produced non-finite audio output, likely from a long the_room " +
+                        "reverb (a known web-audio-engine limitation on continuous renders past roughly " +
+                        "30-40 seconds) — render this piece from the browser's render button instead, " +
+                        "which does not have this limitation."
+                );
+            }
+        }
+    }
+}
+
 module.exports = {
-    renderOfflineSequence
+    renderOfflineSequence,
+    assertFiniteRender
 };

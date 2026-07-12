@@ -595,6 +595,100 @@ Parameters:
 - **delaytime:** a number greater or equal to 0 representing the delay time as a multiple of the BPM, when 0, there's no delay. Default: 0.
 - **feedback:** a number between 0 and 0.9 to control the delay's feedback. Default: 0.5.
 
+### beating_drone
+
+Two sines (or triangles) a fixed beat-rate apart — the beat, in hertz, is a first-class
+parameter instead of something you compute yourself from two detuned frequencies. Raise
+`beat` and the pulsing audibly speeds up; lower it and the pulsing slows down, all the
+way to zero (no beating at all).
+
+Parameters:
+
+- **frequency:** a number greater than 0 representing the center frequency in hertz. Default: 110.
+- **beat:** a number greater or equal to 0 representing the beat rate in hertz (the distance between the pair). Default: 0.2.
+- **wave:** the wave of both oscillators, 0 (sine) or 1 (triangle). Default: 0.
+- **attack:** a number greater or equal to 0 representing the attack time as a multiple of the BPM. Default: 2.
+- **sustain:** a number greater or equal to 0 representing the sustain time as a multiple of the BPM. Default: 8.
+- **release:** a number greater or equal to 0 representing the release time as a multiple of the BPM. Default: 4.
+- **amplitude:** a number between 0 and 1 representing the amplitude. Default: 0.4.
+- **pan:** a number between -1 and 1 representing the position of the sound in the stereo spectrum. Default: 0.
+- **delaytime:** a number greater or equal to 0 representing the delay time as a multiple of the BPM, when 0, there's no delay. Default: 0.
+- **feedback:** a number between 0 and 0.9 to control the delay's feedback. Default: 0.5.
+
+### adnos_voice
+
+Named for *Adnos*, the ARP 2500 piece built on very long, very slow parameter movement.
+Where the other voices sculpt a note with an envelope, adnos_voice lets you send a note
+on a **journey**: five of its parameters come in pairs — a starting value and an
+`XXXto` destination — and if the destination is set, that parameter glides from start to
+destination across the note's attack+sustain, then holds through the release.
+"Open the filter over the next three minutes" is just `cutoff`/`cutoffto` with a long
+`sustain`; a slowly quickening beat is `detune`/`detuneto`; a fundamental that drifts a
+few cents is `frequency`/`frequencyto`.
+
+A journey's `XXXto` value defaults to 0, meaning "no journey, stay put" — matching the
+`frequencytwo: 0` convention used elsewhere in this file. Because `frequency`/`cutoff`/`q`
+must always be positive, their journeys can move either linearly or exponentially
+(`curve`); `detune`/`pan` can legitimately be 0 or negative, so their journeys always
+move linearly, and — since 0 doubles as "no journey" — a target of *exactly* 0 for
+either isn't reachable this way (use a very small number instead, like 0.001). A known,
+documented trade for keeping this to five simple pairs instead of ten.
+
+```
+pulse 60;
+adnos_voice frequency: 110, cutoff: 200, cutoffto: 4000, sustain: 60, amplitude: 0.35;
+wait 65;
+```
+
+A `pan`/`panto` journey has no effect when rendered from the Node CLI — the Node
+backend's stereo pan is a passthrough with no real `pan` parameter to journey (see the
+headless parity caveats below); it renders correctly from the browser.
+
+Parameters:
+
+- **frequency:** a number greater than 0 representing the starting frequency of both oscillators, in hertz. Default: 110.
+- **frequencyto:** a number greater or equal to 0 representing the frequency this note's pitch journeys to, in hertz; 0 means no journey. Default: 0.
+- **detune:** a number representing the starting detune of the second oscillator, in cents (can be negative). Default: 4.
+- **detuneto:** a number representing the detune this note's beat rate journeys to, in cents; 0 means no journey. Default: 0.
+- **wave:** the wave of both oscillators, 0 (sine) or 1 (triangle). Default: 0.
+- **cutoff:** a number greater than 0 representing the starting filter cutoff, in hertz. Default: 900.
+- **cutoffto:** a number greater or equal to 0 representing the cutoff this note's filter journeys to, in hertz; 0 means no journey. Default: 0.
+- **q:** a number greater than 0 representing the starting resonance of the filter. Default: 2.
+- **qto:** a number greater or equal to 0 representing the resonance this note's filter journeys to; 0 means no journey. Default: 0.
+- **pan:** a number between -1 and 1 representing the starting position in the stereo spectrum. Default: 0.
+- **panto:** a number between -1 and 1 representing the position this note's pan journeys to; 0 means no journey. Default: 0.
+- **curve:** how frequency/cutoff/q journeys are shaped, 0 (linear) or 1 (exponential); detune/pan journeys are always linear. Default: 1.
+- **attack:** a number greater or equal to 0 representing the attack time as a multiple of the BPM. Default: 20.
+- **sustain:** a number greater or equal to 0 representing the sustain time as a multiple of the BPM. Default: 60.
+- **release:** a number greater or equal to 0 representing the release time as a multiple of the BPM. Default: 30.
+- **amplitude:** a number between 0 and 1 representing the amplitude. Default: 0.35.
+- **delaytime:** a number greater or equal to 0 representing the delay time as a multiple of the BPM, when 0, there's no delay. Default: 0.
+- **feedback:** a number between 0 and 0.9 to control the delay's feedback. Default: 0.5.
+
+### the_room
+
+Declares a shared reverb for the rest of the score — call it once near the top and
+every instrument dispatched after it (any of them, unmodified) sends its signal
+through the room before reaching wherever the piece's audio was already headed. It
+is the one instrument that doesn't make a sound by itself; it changes where sound
+*goes*. Call it again later to replace the space; leave it out entirely for a dry
+piece. The room's tail keeps ringing after the score's last event, and both the
+Node and browser renderers automatically extend the render to cover it, so nothing
+gets clipped.
+
+```
+pulse 60;
+the_room size: 0.8, mix: 0.4, damp: 0.4;
+odyssey_voice frequency: 110, sustain: 2, cutoff: 800, amplitude: 0.5;
+wait 3;
+```
+
+Parameters:
+
+- **size:** a number between 0 and 1 representing the length of the reverb tail — larger means a bigger room. Default: 0.6.
+- **mix:** a number between 0 and 1 representing the dry/wet balance. Default: 0.3.
+- **damp:** a number between 0 and 1 representing how quickly high frequencies decay in the tail. Default: 0.5.
+
 ### play_sample
 
 Parameters:
@@ -835,6 +929,7 @@ echo 'pulse 60; simple_wave frequency: 220, sustain: 1, release: 1; wait 2;' | n
 - Browser-only UI behavior (meters, DOM feedback, play/stop buttons) is not part of headless rendering.
 - Stereo pan is currently treated as passthrough in Node (no spatial panner implementation in the selected backend), so rendered tone placement can differ from browser playback. The browser's **render** button doesn't have this limitation — it renders with the browser's own Web Audio engine.
 - `simple_sequence` schedules its sub-events with real-time timers, so those sub-events don't land correctly in offline renders (Node or browser).
+- `the_room`'s reverb (built from feedback delay loops) can be driven into non-finite/corrupted output by unusually loud or dense passages, in both renderers; the feedback gain is capped defensively and this held up for every realistic piece tried in verification, but it isn't a complete fix. The Node renderer detects non-finite samples and throws a clear error rather than silently writing a corrupted WAV. If a room-heavy piece renders suspiciously silent partway through in the browser, try lowering `amplitude`/`mix`, or splitting the loud section into its own render.
 
 ## the `eliane` command
 

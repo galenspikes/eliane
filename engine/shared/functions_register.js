@@ -2891,6 +2891,307 @@ function overtoneDrone(nextEvent, {frequency = 55, partials = 8, detune = 5, til
     }
 }
 
+
+
+/*
+ beating_drone
+    Two sines (or triangles) a fixed beat-rate apart — the beat, in hertz, is a
+    first-class parameter instead of something you compute from two detuned
+    frequencies. frequency is the center; the pair sits at frequency - beat/2
+    and frequency + beat/2, so raising 'beat' audibly speeds the pulsing up,
+    lowering it slows the pulsing down, all the way to zero (no beating at all).
+    frequency: a number greater than 0 representing the center frequency in hertz
+    beat: a number greater or equal to 0 representing the beat rate in hertz (the distance between the pair)
+    wave: the wave of both oscillators --> 0 (sine) or 1 (triangle)
+    attack: a number greater or equal to 0 representing the attack time as a multiple of the BPM
+    sustain: a number greater or equal to 0 representing the sustain time as a multiple of the BPM
+    release: a number greater or equal to 0 representing the release time as a multiple of the BPM
+    amplitude: a number between 0 and 1 representing the amplitude
+    pan: a number between -1 and 1 representing the position of the sound in the stereo spectrum
+    delaytime: a number greater or equal to 0 representing the delay time as a multiple of the BPM, when 0, there's no delay
+    feedback: a number between 0 and 0.9 to control the delay's feedback
+ */
+function beatingDrone(nextEvent, {frequency = 110, beat = 0.2, wave = 0, attack = 2, sustain = 8, release = 4, amplitude = 0.4, pan = 0, delaytime = 0, feedback = 0.5}, bpm){
+    // initial validations
+    if(frequency <= 0){
+        throw new Error("'frequency' value for 'beating_drone' MUST be greater than 0");
+    }
+    if(beat < 0){
+        throw new Error("'beat' value for 'beating_drone' MUST be greater or equal to 0");
+    }
+    if(beat >= frequency * 2){
+        throw new Error("'beat' value for 'beating_drone' MUST be less than twice 'frequency' (the pair must stay above 0Hz)");
+    }
+    if(wave < 0 || wave > 1 || wave - parseInt(wave) > 0){
+        throw new Error("invalid 'wave' value for 'beating_drone', allowed values -> 0 (sine) or 1 (triangle)");
+    }
+    if(attack < 0){
+        throw new Error("'attack' value for 'beating_drone' MUST be greater or equal to 0");
+    }
+    if(sustain < 0){
+        throw new Error("'sustain' value for 'beating_drone' MUST be greater or equal to 0");
+    }
+    if(release < 0){
+        throw new Error("'release' value for 'beating_drone' MUST be greater or equal to 0");
+    }
+    if(amplitude < 0 || amplitude > 1){
+        throw new Error("'amplitude' value for 'beating_drone' MUST be between 0 and 1");
+    }
+    if(pan < -1 || pan > 1){
+        throw new Error("'pan' value for 'beating_drone' MUST be between -1 and 1");
+    }
+    if(delaytime < 0){
+        throw new Error("'delaytime' value for 'beating_drone' MUST be greater or equal to 0");
+    }
+
+    const waveType = wave ? "triangle" : "sine";
+    const oscOne = createOSC(frequency - beat / 2, waveType);
+    const oscTwo = createOSC(frequency + beat / 2, waveType);
+
+    const env = createEnvelope(amplitude, attack, sustain, release, bpm);//envelope
+    oscOne.connect(env);
+    oscTwo.connect(env);
+
+    const panner = setPan(pan);//panner
+    const splitter = context.createChannelSplitter(2);//this will split the signal in two channels
+    panner.connect(splitter);//then we connect the panner to the splitter
+    //the split signal goes into the analyzers
+    splitter.connect(analyserLeft,0);//left
+    splitter.connect(analyserRight,1);//right
+
+    //envelope --> panner --> destination (stereo output)
+    env.connect(panner).connect(context.destination);
+
+    if(delaytime){//if delaytime is greater than 0
+        if(feedback < 0 || feedback > 0.9){//we validate the feedback
+            throw new Error("'feedback' value for 'beating_drone' MUST be between 0 and 0.9");
+        }
+        const delay = new DelayNode(context, { maxDelayTime : pulseToSeconds(delaytime,bpm) });//delay node
+        delay.delayTime.value = pulseToSeconds(delaytime,bpm);//we assign the value
+        const feedBack = new GainNode(context, { gain : amplitude * feedback });//and create a gain node for the effect
+
+        //then we create the feedback loop
+        env.connect(delay).connect(feedBack).connect(delay);
+
+        //and connect the delay to the destination (stereo output)
+        feedBack.connect(panner).connect(context.destination);
+    }
+
+    const stopAt = context.currentTime + pulseToSeconds(attack,bpm) + pulseToSeconds(sustain,bpm) + pulseToSeconds(release,bpm);
+    oscOne.start(context.currentTime);
+    oscTwo.start(context.currentTime);
+    oscOne.stop(stopAt);
+    oscTwo.stop(stopAt);
+
+    if(nextEvent){
+        nextFunction(nextEvent);
+    }
+}
+
+/*
+ adnos_voice
+    Named for Adnos, the ARP 2500 piece built on very long, very slow parameter
+    movement. Where the other voices sculpt a note with an envelope, adnos_voice
+    lets you send a note on a JOURNEY: five of its parameters come in pairs — a
+    starting value and a 'XTO' destination — and if the destination is set, that
+    parameter glides from start to destination across the note's attack+sustain,
+    then holds through the release. "Open the filter over the next three minutes"
+    is just cutoff/cutoffto with a long sustain; a slowly quickening beat is
+    detune/detuneto; a fundamental that drifts a few cents is frequency/frequencyto.
+    A journey's 'to' value defaults to 0, which means "no journey, stay put" —
+    matching the 'frequencytwo: 0' convention elsewhere in this file. Because 0
+    and negative numbers are valid destinations for detune/pan but not for
+    frequency/cutoff/q, detuneto/panto journeys always move linearly; a target of
+    exactly 0 for either isn't reachable this way (use a very small number instead,
+    e.g. 0.001) — a known, documented trade for keeping this to five simple pairs
+    instead of ten.
+    frequency: a number greater than 0 representing the starting frequency of both oscillators, in hertz
+    frequencyto: a number greater or equal to 0 representing the frequency this note's pitch journeys to, in hertz; 0 means no journey
+    detune: a number representing the starting detune of the second oscillator, in cents (can be negative)
+    detuneto: a number representing the detune this note's beat rate journeys to, in cents; 0 means no journey
+    wave: the wave of both oscillators --> 0 (sine) or 1 (triangle)
+    cutoff: a number greater than 0 representing the starting filter cutoff, in hertz
+    cutoffto: a number greater or equal to 0 representing the cutoff this note's filter journeys to, in hertz; 0 means no journey
+    q: a number greater than 0 representing the starting resonance of the filter
+    qto: a number greater or equal to 0 representing the resonance this note's filter journeys to; 0 means no journey
+    pan: a number between -1 and 1 representing the starting position in the stereo spectrum
+    panto: a number between -1 and 1 representing the position this note's pan journeys to; 0 means no journey
+    curve: how frequency/cutoff/q journeys are shaped --> 0 (linear) or 1 (exponential); detune/pan journeys are always linear
+    attack: a number greater or equal to 0 representing the attack time as a multiple of the BPM
+    sustain: a number greater or equal to 0 representing the sustain time as a multiple of the BPM
+    release: a number greater or equal to 0 representing the release time as a multiple of the BPM
+    amplitude: a number between 0 and 1 representing the amplitude
+    delaytime: a number greater or equal to 0 representing the delay time as a multiple of the BPM, when 0, there's no delay
+    feedback: a number between 0 and 0.9 to control the delay's feedback
+ */
+function adnosVoice(nextEvent, {frequency = 110, frequencyto = 0, detune = 4, detuneto = 0, wave = 0, cutoff = 900, cutoffto = 0, q = 2, qto = 0, pan = 0, panto = 0, curve = 1, attack = 20, sustain = 60, release = 30, amplitude = 0.35, delaytime = 0, feedback = 0.5}, bpm){
+    // initial validations
+    if(frequency <= 0){
+        throw new Error("'frequency' value for 'adnos_voice' MUST be greater than 0");
+    }
+    if(frequencyto < 0){
+        throw new Error("'frequencyto' value for 'adnos_voice' MUST be greater or equal to 0");
+    }
+    if(wave < 0 || wave > 1 || wave - parseInt(wave) > 0){
+        throw new Error("invalid 'wave' value for 'adnos_voice', allowed values -> 0 (sine) or 1 (triangle)");
+    }
+    if(cutoff <= 0){
+        throw new Error("'cutoff' value for 'adnos_voice' MUST be greater than 0");
+    }
+    if(cutoffto < 0){
+        throw new Error("'cutoffto' value for 'adnos_voice' MUST be greater or equal to 0");
+    }
+    if(q <= 0){
+        throw new Error("'q' value for 'adnos_voice' MUST be greater than 0");
+    }
+    if(qto < 0){
+        throw new Error("'qto' value for 'adnos_voice' MUST be greater or equal to 0");
+    }
+    if(pan < -1 || pan > 1){
+        throw new Error("'pan' value for 'adnos_voice' MUST be between -1 and 1");
+    }
+    if(panto < -1 || panto > 1){
+        throw new Error("'panto' value for 'adnos_voice' MUST be between -1 and 1");
+    }
+    if(curve < 0 || curve > 1 || curve - parseInt(curve) > 0){
+        throw new Error("invalid 'curve' value for 'adnos_voice', allowed values -> 0 (linear) or 1 (exponential)");
+    }
+    if(attack < 0){
+        throw new Error("'attack' value for 'adnos_voice' MUST be greater or equal to 0");
+    }
+    if(sustain < 0){
+        throw new Error("'sustain' value for 'adnos_voice' MUST be greater or equal to 0");
+    }
+    if(release < 0){
+        throw new Error("'release' value for 'adnos_voice' MUST be greater or equal to 0");
+    }
+    if(amplitude < 0 || amplitude > 1){
+        throw new Error("'amplitude' value for 'adnos_voice' MUST be between 0 and 1");
+    }
+    if(delaytime < 0){
+        throw new Error("'delaytime' value for 'adnos_voice' MUST be greater or equal to 0");
+    }
+
+    const startsAt = context.currentTime;
+    const journeyEndsAt = startsAt + pulseToSeconds(attack, bpm) + pulseToSeconds(sustain, bpm);
+    const noteEndsAt = journeyEndsAt + pulseToSeconds(release, bpm);
+    //a biquad filter fed a frequency at or above Nyquist goes numerically
+    //unstable (NaN/Infinity output), so cutoff/cutoffto are always kept below it
+    const clampCutoff = (value) => Math.min(Math.max(value, 20), context.sampleRate * 0.45);
+
+    //schedules a ramp from 'from' to 'to' if 'to' is active (non-zero); exponential
+    //ramps need strictly-positive values throughout, so callers only pass
+    //allowExponential for params that are always > 0 (frequency, cutoff, q)
+    function scheduleJourney(param, from, to, allowExponential){
+        param.cancelScheduledValues(startsAt);
+        param.setValueAtTime(from, startsAt);
+        if(to === 0){
+            return;//no journey: hold at 'from' for the whole note
+        }
+        if(curve && allowExponential && from > 0 && to > 0){
+            param.exponentialRampToValueAtTime(to, journeyEndsAt);
+        }else{
+            param.linearRampToValueAtTime(to, journeyEndsAt);
+        }
+    }
+
+    const waveType = wave ? "triangle" : "sine";
+    const oscOne = createOSC(frequency, waveType);
+    const oscTwo = createOSC(frequency, waveType);//same base pitch; 'detune' (cents) offsets it, so a frequency journey moves both together
+    scheduleJourney(oscOne.frequency, frequency, frequencyto, true);
+    scheduleJourney(oscTwo.frequency, frequency, frequencyto, true);
+    scheduleJourney(oscTwo.detune, detune, detuneto, false);
+
+    const env = createEnvelope(amplitude, attack, sustain, release, bpm);//envelope
+
+    const LPF = new BiquadFilterNode(context, { type : 'lowpass' });//low pass filter, journeys independently of the envelope
+    scheduleJourney(LPF.frequency, clampCutoff(cutoff), cutoffto === 0 ? 0 : clampCutoff(cutoffto), true);
+    scheduleJourney(LPF.Q, q, qto, true);
+
+    oscOne.connect(LPF);
+    oscTwo.connect(LPF);
+    LPF.connect(env);
+
+    const panner = setPan(pan);//panner
+    if(panner.pan){//the Node renderer's stereo pan is a passthrough gain with no 'pan' param to journey (see README's headless parity caveats); a pan journey silently has no effect there, same as a static pan already does
+        scheduleJourney(panner.pan, pan, panto, false);
+    }
+    const splitter = context.createChannelSplitter(2);//this will split the signal in two channels
+    panner.connect(splitter);//then we connect the panner to the splitter
+    //the split signal goes into the analyzers
+    splitter.connect(analyserLeft,0);//left
+    splitter.connect(analyserRight,1);//right
+
+    //envelope --> panner --> destination (stereo output)
+    env.connect(panner).connect(context.destination);
+
+    if(delaytime){//if delaytime is greater than 0
+        if(feedback < 0 || feedback > 0.9){//we validate the feedback
+            throw new Error("'feedback' value for 'adnos_voice' MUST be between 0 and 0.9");
+        }
+        const delay = new DelayNode(context, { maxDelayTime : pulseToSeconds(delaytime,bpm) });//delay node
+        delay.delayTime.value = pulseToSeconds(delaytime,bpm);//we assign the value
+        const feedBack = new GainNode(context, { gain : amplitude * feedback });//and create a gain node for the effect
+
+        //then we create the feedback loop
+        env.connect(delay).connect(feedBack).connect(delay);
+
+        //and connect the delay to the destination (stereo output)
+        feedBack.connect(panner).connect(context.destination);
+    }
+
+    oscOne.start(startsAt);
+    oscTwo.start(startsAt);
+    oscOne.stop(noteEndsAt + 0.05);
+    oscTwo.stop(noteEndsAt + 0.05);
+
+    if(nextEvent){
+        nextFunction(nextEvent);
+    }
+}
+
+/*
+ the_room
+    Declares a shared reverb space for the rest of the score. Every instrument
+    dispatched AFTER this call sends its signal through the room (dry + wet
+    mixed together) before reaching wherever the piece's audio was already
+    headed — the master volume/limiter chain when playing live in the browser,
+    the raw destination when rendering (browser or Node). Call it again later
+    in the score to replace the space; leave it out entirely for a dry piece,
+    which is unaffected. Instruments never connect to the room directly — they
+    keep connecting to 'context.destination' exactly as before, this instrument
+    just points that destination at the room's input.
+    size: a number between 0 and 1 representing the length of the reverb tail, longer means a bigger room
+    mix: a number between 0 and 1 representing the dry/wet balance
+    damp: a number between 0 and 1 representing how quickly high frequencies decay in the tail
+ */
+function theRoom(nextEvent, {size = 0.6, mix = 0.3, damp = 0.5}){
+    // initial validations
+    if(size < 0 || size > 1){
+        throw new Error("'size' value for 'the_room' MUST be between 0 and 1");
+    }
+    if(mix < 0 || mix > 1){
+        throw new Error("'mix' value for 'the_room' MUST be between 0 and 1");
+    }
+    if(damp < 0 || damp > 1){
+        throw new Error("'damp' value for 'the_room' MUST be between 0 and 1");
+    }
+
+    //the true destination this piece's audio was already headed to (the master
+    //chain in the browser, the raw context destination when rendering); captured
+    //once so calling 'the_room' again replaces the space instead of nesting rooms
+    const downstream = context.__elianeRoomDownstream || context.destination;
+    context.__elianeRoomDownstream = downstream;
+
+    const space = createSpace(size, mix, damp);
+    space.output.connect(downstream);
+    Object.defineProperty(context, "destination", { value : space.input, configurable : true });
+
+    if(nextEvent){
+        nextFunction(nextEvent);
+    }
+}
+
 functions = {
     sillyTestSynth,
     simpleWave,
@@ -2915,5 +3216,8 @@ functions = {
     loopSampleLfo,
     slideSample,
     odysseyVoice,
-    overtoneDrone
+    overtoneDrone,
+    beatingDrone,
+    adnosVoice,
+    theRoom
 };//we add all the functions to the global register

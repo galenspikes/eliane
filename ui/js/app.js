@@ -7,6 +7,7 @@ function startPlaying(){
     errorLog.classList.remove("error");
     errorLog.innerHTML = 'Welcome to éliane! pick an example, press play (ctrl/cmd+enter), render to export a WAV. More scores <a href="https://github.com/jgms/construye-un-castillo" target="_blank">here</a>.';
     try{
+        resetRoom();//each fresh play starts dry; a the_room call in this score re-shadows it
         const compiled = elianeCompile(textArea.value);
         pieceTotalMs = compiled.timeline.length ? compiled.timeline[compiled.timeline.length - 1].starts_at_ms : 0;
         pieceEventCount = compiled.event_count;

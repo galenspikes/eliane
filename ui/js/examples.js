@@ -320,6 +320,8 @@ repeat 3{
 # is the slow weather of their beatings crossing each other.
 # just intonation around A (55): 3/2 fifths, 5/4 thirds.
 
+the_room size: 0.85, mix: 0.35, damp: 0.4;
+
 # I. the surface: the low fifth, breathing at different speeds
 odyssey_voice frequency: 55, frequencytwo: 55.12, detune: 0, wavetwo: 0, attack: 20, decay: 0, sustain: 70, sustainlevel: 1, release: 40, cutoff: 300, contour: 0, q: 1, amplitude: 0.2, pan: -0.2;
 odyssey_voice frequency: 82.5, frequencytwo: 82.66, detune: 0, wavetwo: 0, attack: 30, decay: 0, sustain: 60, sustainlevel: 1, release: 40, cutoff: 260, contour: 0, q: 1, amplitude: 0.13, pan: 0.2;
@@ -374,5 +376,45 @@ odyssey_voice frequency: 275, frequencytwo: 275.5, detune: 0, wavetwo: 0, attack
 # harmonics in beating pairs — the overtones carry the music
 overtone_drone frequency: 57, partials: 10, detune: 6, fundamental: 0.35, attack: 2, sustain: 14, release: 6, amplitude: 0.7;
 wait 22;`
+},
+{
+   name : "adnos: filter opens",
+   code : `pulse 60;
+
+# the filter opens from a whisper to full brightness over the whole note
+adnos_voice frequency: 110, cutoff: 200, cutoffto: 4000, sustain: 20, attack: 2, release: 3, amplitude: 0.4;
+wait 26;`
+},
+{
+   name : "beating drone (Hz)",
+   code : `pulse 60;
+
+# the beat rate is a direct parameter: raise it and the pulsing speeds up
+beating_drone frequency: 110, beat: 1.5, sustain: 10, attack: 2, release: 3, amplitude: 0.4;
+wait 16;`
+},
+{
+   name : "piece: adnos study (2 min)",
+   code : `pulse 60;
+
+# adnos study
+# named for Adnos, the ARP 2500 piece built on very slow parameter movement.
+# three voices, each a single held note that spends its whole life journeying:
+# one opens its filter from a whisper to full brightness, one drifts a fifth
+# upward while its beat quickens, one glides from hard left to hard right.
+# nothing here repeats or re-enters — the movement is entirely inside the notes.
+
+the_room size: 0.75, mix: 0.3, damp: 0.45;
+
+# I. the filter opens, glacially, from near-silence to full voice
+adnos_voice frequency: 55, detune: 3, wave: 0, cutoff: 90, cutoffto: 3000, q: 1.5, curve: 1, attack: 15, sustain: 60, release: 20, amplitude: 0.3, pan: -0.3;
+wait 20;
+
+# II. a fifth above, drifting up a fifth itself while the beat quickens
+adnos_voice frequency: 82.5, frequencyto: 110, detune: 2, detuneto: 40, wave: 0, cutoff: 500, cutoffto: 500, q: 1, curve: 1, attack: 20, sustain: 55, release: 25, amplitude: 0.22, pan: 0.2;
+wait 25;
+
+# III. a high voice that glides across the whole stereo field
+adnos_voice frequency: 220, detune: 4, wave: 1, cutoff: 1200, cutoffto: 2600, q: 2, curve: 1, attack: 25, sustain: 45, release: 20, amplitude: 0.12, pan: -1, panto: 1;`
 }
 ]
