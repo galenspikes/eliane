@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!--
+      Standard Electron macOS entitlements. Without com.apple.security.cs.allow-jit
+      in particular, V8's JIT compiler cannot allocate executable memory under
+      macOS's hardened runtime on Apple Silicon, and the app crashes on launch
+      with a SIGTRAP deep inside V8 (observed: EXC_BREAKPOINT in
+      v8::internal::compiler::CompilationDependencies on an unsigned build).
+      These apply whether the build ends up ad-hoc signed or signed with a real
+      Developer ID certificate.
+    -->
+    <key>com.apple.security.cs.allow-jit</key>
+    <true/>
+    <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+    <true/>
+    <key>com.apple.security.cs.allow-dyld-environment-variables</key>
+    <true/>
+    <key>com.apple.security.cs.disable-library-validation</key>
+    <true/>
+    <key>com.apple.security.cs.disable-executable-page-protection</key>
+    <true/>
+    <key>com.apple.security.cs.debugger</key>
+    <true/>
+</dict>
+</plist>
