@@ -365,5 +365,14 @@ wait 25;
 odyssey_voice frequency: 275, frequencytwo: 275.5, detune: 0, wavetwo: 0, attack: 30, decay: 0, sustain: 25, sustainlevel: 1, release: 35, cutoff: 900, contour: 0, q: 1, amplitude: 0.035, pan: 0.5;
 
 # XII. after this, only releases: the lake empties for the last minute and a half`
+},
+{
+   name : "radigue: overtone field",
+   code : `pulse 60;
+
+# radigue sound-bridge (from PR #3): an understated fundamental,
+# harmonics in beating pairs — the overtones carry the music
+overtone_drone frequency: 57, partials: 10, detune: 6, fundamental: 0.35, attack: 2, sustain: 14, release: 6, amplitude: 0.7;
+wait 22;`
 }
 ]

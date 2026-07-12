@@ -18,7 +18,7 @@ engine/                 # the engine — consumable independently of the browser
   compile.js            # Node compiler: runs the interpreter in a vm context
   shared/
     interpreter.js      # the language: lexer / giveMeMyAST / transformer  (KEPT VERBATIM)
-    functions_register.js # the 22 instruments                              (KEPT VERBATIM)
+    functions_register.js # the instruments (bodies KEPT VERBATIM; new ones may be appended)
     timeline.js         # buildTimeline / planTimeline (UMD: Node + window)
     audio-helpers.js    # createAudioHelpers factory (UMD: Node + window)
     core-utilities.js   # a_z_rotate registration (UMD: Node + window)

@@ -565,6 +565,36 @@ Parameters:
 - **delaytime:** a number greater or equal to 0 representing the delay time as a multiple of the BPM, when 0, there's no delay. Default: 0.
 - **feedback:** a number between 0 and 0.9 to control the delay's feedback. Default: 0.5.
 
+### overtone_drone
+
+A sustained drone built the way Éliane Radigue's sources describe her sound (this one
+came out of the research corpus, via PR #3): a fixed, **deliberately understated
+fundamental** whose natural harmonics carry the music, each partial voiced as a **pair
+of sines a few cents apart** so they beat against each other. The beating comes from
+detuning, not vibrato — matching her avoidance of gestural pitch-writing. Defaults sit
+pianissimo on purpose.
+
+```
+pulse 60;
+overtone_drone frequency: 57, partials: 10, detune: 6, fundamental: 0.35, attack: 2, sustain: 14, release: 6, amplitude: 0.7;
+wait 22;
+```
+
+Parameters:
+
+- **frequency:** a number greater than 0 representing the fixed fundamental in hertz. Default: 55.
+- **partials:** an integer between 1 and 32, how many natural harmonics to stack. Default: 8.
+- **detune:** a number greater or equal to 0 representing the micro-detuning within each beating pair, in cents; a few cents gives the slow shimmer, larger values beat faster. Default: 5.
+- **tilt:** a number greater or equal to 0, the overtone roll-off exponent (partial gain ~ 1 / harmonic^tilt). Default: 1.
+- **fundamental:** a number between 0 and 1, the level of the 1st partial — kept low so the overtones dominate. Default: 0.4.
+- **attack:** a number greater or equal to 0 representing the attack time as a multiple of the BPM. Default: 0.
+- **sustain:** a number greater or equal to 0 representing the sustain time as a multiple of the BPM. Default: 8.
+- **release:** a number greater or equal to 0 representing the release time as a multiple of the BPM. Default: 4.
+- **amplitude:** a number between 0 and 1 representing the amplitude. Default: 0.5.
+- **pan:** a number between -1 and 1 representing the position of the sound in the stereo spectrum. Default: 0.
+- **delaytime:** a number greater or equal to 0 representing the delay time as a multiple of the BPM, when 0, there's no delay. Default: 0.
+- **feedback:** a number between 0 and 0.9 to control the delay's feedback. Default: 0.5.
+
 ### play_sample
 
 Parameters:

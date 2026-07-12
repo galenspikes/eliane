@@ -120,11 +120,19 @@ verbatim.
 | status | item | stories | ethos |
 |---|---|---|---|
 | ✅ | `odyssey_voice`: ARP Odyssey style duophonic voice — exponential ADSR with sustain level, 12dB resonant filter + contour, S&H, LFO, ring mod, noise, drive | C8 | E3, E8 |
+| ✅ | `overtone_drone` (from PR #3): understated fundamental + beating harmonic pairs, built from the research corpus — the first Radigue sound-bridge instrument | C8, C1 | E6, E8 |
+| ⬜ | `beating_drone` (PR #2 brainstorm): two sines with the **beat rate in Hz as a first-class parameter** — the most Radigue primitive there is | C8, C1 | E6, E8 |
+| ⬜ | `drift_drone` (PR #2 brainstorm): one tone ramping microtonally across a very long sustain — infinitesimal change made playable | C8, C1 | E6, E8 |
+| ⬜ | `resonant_bed` (PR #2 brainstorm): noise/low osc through a high-Q bandpass swept near self-oscillation — operating near instability | C8 | E6, E8 |
 | ⬜ | Pulse width + PWM oscillator (two-saw or PeriodicWave trick — Web Audio has no native pulse) | C8 | E3, E8 |
 | ⬜ | A 24dB/octave ladder-style option (cascaded biquads) for later-Odyssey/2500 filter territory | C8 | E8 |
 | ⬜ | Pink noise alongside the white noise helper | C8 | E8 |
 | ⬜ | A space to put the sound in: shared reverb (ConvolverNode / generated impulse) — the most audible missing piece for drone work | C8, C1 | E8 |
-| 💭 | An ARP 2500-flavored long-form drone voice beyond `seven_fm` (the namesake's actual instrument; the research corpus documents her patching practice) | C8, C1 | E6, E8 |
+| 💭 | A fuller ARP 2500-flavored long-form voice building on `overtone_drone`/`seven_fm` (multi-minute parameter journeys; corpus-informed) | C8, C1 | E6, E8 |
+
+Étude scores tied to specific corpus claims (beating fields, infinitesimal drift,
+long-form continuity, feedback homage) belong in the `eliane-radigue` repo once the
+research hand-off happens — see `docs/research-handoff.md` (from PR #2).
 
 ### phase 3 — deeper time & parity
 
@@ -145,7 +153,7 @@ verbatim.
 | ⬜ | Integrate/link the example-scores corpus ([construye-un-castillo](https://github.com/jgms/construye-un-castillo)) into the UI examples | C2 | E7, E8 |
 | ⬜ | Publishable docs site (the README is already the manual; give it a home) | all | E5, E7 |
 | ⬜ | Share a score as a URL (encode the score in the location hash; no backend) | C7 | E7, E8 |
-| ⬜ | Finish the Radigue research hand-off: create `eliane-radigue`, run `scripts/extract-research.sh`, slim this repo | — | E6 |
+| ⬜ | Finish the Radigue research hand-off (runbook: `docs/research-handoff.md`): create `eliane-radigue`, extract, remove `research/` — Pages already excludes it from the public site | — | E6 |
 
 ## how to use this document
 
