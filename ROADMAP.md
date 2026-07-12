@@ -121,8 +121,8 @@ verbatim.
 |---|---|---|---|
 | ✅ | `odyssey_voice`: ARP Odyssey style duophonic voice — exponential ADSR with sustain level, 12dB resonant filter + contour, S&H, LFO, ring mod, noise, drive | C8 | E3, E8 |
 | ✅ | `overtone_drone` (from PR #3): understated fundamental + beating harmonic pairs, built from the research corpus — the first Radigue sound-bridge instrument | C8, C1 | E6, E8 |
-| ⬜ | `beating_drone` (PR #2 brainstorm): two sines with the **beat rate in Hz as a first-class parameter** — the most Radigue primitive there is | C8, C1 | E6, E8 |
-| ⬜ | `adnos_voice`: journey pairs (cutoff→cutoffto over minutes, frequency/detune/q/pan drift) — directional evolution inside one note; subsumes `drift_drone`. Planned in `docs/space-and-journeys-plan.md` | C8, C1 | E1, E6, E8 |
+| ✅ | `beating_drone` (PR #2 brainstorm): two sines with the **beat rate in Hz as a first-class parameter** — the most Radigue primitive there is | C8, C1 | E6, E8 |
+| ✅ | `adnos_voice`: journey pairs (cutoff→cutoffto over minutes, frequency/detune/q/pan drift) — directional evolution inside one note; subsumes `drift_drone`. Plan: `docs/space-and-journeys-plan.md` | C8, C1 | E1, E6, E8 |
 | ⬜ | `resonant_bed` (PR #2 brainstorm): noise/low osc through a high-Q bandpass swept near self-oscillation — operating near instability | C8 | E6, E8 |
 | ⬜ | Pulse width + PWM oscillator (two-saw or PeriodicWave trick — Web Audio has no native pulse) | C8 | E3, E8 |
 | ⬜ | A 24dB/octave ladder-style option (cascaded biquads) for later-Odyssey/2500 filter territory | C8 | E8 |
@@ -140,6 +140,8 @@ research hand-off happens — see `docs/research-handoff.md` (from PR #2).
 | 💭 | Look-ahead scheduling: give instruments a scheduled `when` (audio-clock time) instead of "now". Requires evolving the instrument convention — an explicit, ethos-reviewed change to `functions_register.js` | C1, P3 | E1, E3 |
 | ✅ | Render WAV from the browser: OfflineAudioContext suspend/resume dispatch, shared render-plan + wav-encode modules, real stereo pan | C4, C2 | E1, E4, E8 |
 | ⬜ | Make `simple_sequence` sub-events land in offline renders (they use real-time timers today, in Node and browser alike) | C4 | E1, E4 |
+| ✅ | Fixed a render crash (both backends) on any score with 2+ distinct dispatch times — suspends are now chained instead of all armed up front | C4 | E1, E4 |
+| ✅ | `the_room`'s reverb feedback gain capped defensively after finding it could drive loud/dense passages to non-finite output; both renderers detect and fail loudly on any residual non-finite output rather than silently corrupting the WAV (Node: confirmed via real NaN; browser: appears to self-silence internally, so this is a partial mitigation, not a full fix — documented in the README) | C4, C1 | E1, E4, E5 |
 | 💭 | Replace/repair the unmaintained `web-audio-engine` Node backend (lower priority now that the browser renders with real pan) | C4 | E4 |
 | ⬜ | Cross-browser behavior test page for the known synthesis inconsistencies | C1 | E4, E5 |
 | 💭 | The old SuperCollider-as-engine idea: revisit only if Web Audio parity proves impossible | C4 | E6 (honesty about limits) |

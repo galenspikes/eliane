@@ -112,6 +112,60 @@ Params (all numbers, house style): `size` 0..1 (tail length), `mix` 0..1
 **Story:** C8/C1 · **Ethos:** E1, E6 (named for *Adnos*, the ARP 2500
 masterwork — infinitesimal change over long spans), E8.
 
+### Status: ✅ shipped
+
+Built as designed below, including `beating_drone`. One design question the
+plan left open got settled during implementation: a pan journey on the Node
+renderer would hit `panner.pan === undefined` (Node's stereo pan is a
+passthrough gain, no real `pan` AudioParam) — resolved as proposed, a silent
+no-op there, confirmed working for real in a browser render (L-dominant early,
+R-dominant late, decoded from the actual downloaded WAV) while Node correctly
+does nothing.
+
+Two real bugs surfaced during verification, both addressed, both
+regression-tested (`tests/the-room.test.js`): the suspend-scheduling in
+BOTH renderers fired every `context.suspend()` call up front; the Node
+backend only tolerates one pending suspend at a time and crashed outright
+(pre-existing, unrelated to adnos_voice, just never previously exercised —
+no earlier score needed 2+ distinct dispatch times). Fixed in both
+`engine/audio/node-offline-adapter.js` and `ui/js/render-browser.js` by
+chaining suspends so only one is ever pending.
+
+Separately, and initially misdiagnosed as Node-only: `the_room`'s feedback
+delay loops can drive samples to non-finite values under sufficiently
+loud/dense passages. The first (wrong) theory was "web-audio-engine-only,
+duration-triggered" — a single quiet voice stayed stable for 100+ seconds in
+both backends, so a long single-voice Node render was used as the reproducer
+and it did fail there. But a two-voice, moderate-amplitude case then broke
+the *browser* render too, disproving the Node-only theory; the real driver
+turned out to be combined signal energy into the comb filters, not raw
+duration. The comb feedback gain is now capped (`Math.min(0.7, ...)` in
+`createSpace`, engine/shared/audio-helpers.js) — confirmed by re-verifying
+every real example this session shipped (including `piece: a lake of tones`,
+which uses `the_room` across twelve entrances and had never actually been
+render-and-decoded after gaining a room, only smoke-tested via live
+playback — a gap this investigation closed). An intentionally extreme stress
+score (12 very loud simultaneous notes into max reverb size) still breaks
+even with the cap, so this is a capped, not eliminated, risk: both renderers
+now detect and fail loudly on any residual non-finite Node output; the
+browser appears to silently zero the corruption internally rather than
+exposing detectable NaN, so its guard is defense-in-depth, not a guarantee —
+documented honestly as a headless parity caveat in the README rather than
+claimed as fully solved.
+
+Test coverage (`tests/adnos-voice.test.js`, `tests/beating-drone.test.js`):
+cutoff journey brightness (measured right up against the ramp's end, not
+partway through it — the exponential curve is still mid-sweep at "reasonable
+sounding" sample points, an early miscalibration this session's iteration
+caught and fixed), frequency journey via zero-crossing rate, a Nyquist-clamp
+regression (an adnos-specific instability I introduced and caught the same
+way `odyssey_voice` already guards against), the detune journey (scoped down
+to "diverges from a static render" after two acoustic proxy metrics — envelope
+variance, peak counting — turned out to alias once the beat period passed
+below the measurement window, since detune's cents ramp linearly but the beat
+rate it produces is a roughly exponential function of cents), full-panel
+smoke, and validation.
+
 ### The problem
 
 No voice can evolve *directionally* inside a note beyond attack/release: you

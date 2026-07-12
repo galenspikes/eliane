@@ -101,7 +101,7 @@
                 const delay = new constructors.DelayNode(context, { maxDelayTime: delaySeconds + 0.01 });
                 delay.delayTime.value = delaySeconds;
                 const feedback = new constructors.GainNode(context, {
-                    gain: Math.pow(10, (-3 * delaySeconds) / rt60)
+                    gain: Math.min(0.7, Math.pow(10, (-3 * delaySeconds) / rt60))
                 });
                 const dampFilter = new constructors.BiquadFilterNode(context, {
                     type: "lowpass",

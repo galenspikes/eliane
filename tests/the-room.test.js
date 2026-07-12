@@ -88,3 +88,61 @@ test("a piece with no the_room call is unaffected (dry by default)", async () =>
     const data = await renderScore("pulse 60; simple_wave frequency: 220, sustain: 0.2, release: 0.2, amplitude: 0.5; wait 1;");
     assert.ok(data.some((v) => Math.abs(v) > 0.01));
 });
+
+test("regression: multiple non-zero dispatch times don't crash the Node renderer", async () => {
+    // web-audio-engine's OfflineAudioContext only tolerates one PENDING
+    // suspend at a time; scheduling several up front (the original,
+    // unchained implementation) threw "cannot schedule more than one
+    // suspend" the moment a score had two or more distinct non-zero start
+    // times — any real multi-entrance piece. This never surfaced earlier
+    // because no prior the_room test had more than one non-zero dispatch
+    // time.
+    const source = `pulse 60;
+the_room size: 0.3, mix: 0.2;
+simple_wave frequency: 220, sustain: 0.1, release: 0.1, amplitude: 0.4;
+wait 1;
+simple_wave frequency: 330, sustain: 0.1, release: 0.1, amplitude: 0.4;
+wait 1;
+simple_wave frequency: 440, sustain: 0.1, release: 0.1, amplitude: 0.4;
+wait 1;`;
+    const data = await renderScore(source, { tailSeconds: 0.5 });
+    assert.ok(data.some((v) => Math.abs(v) > 0.01));
+});
+
+test("regression: assertFiniteRender fails loudly on non-finite output instead of letting it through", async () => {
+    // the_room's reverb (feedback delay loops) has been observed to drive
+    // samples to NaN/Infinity under sufficiently loud/dense passages, on both
+    // the Node backend (raw NaN) and, less directly, in real browsers (which
+    // appear to silently zero the corruption internally instead of exposing
+    // NaN — see ui/js/render-browser.js's own copy of this guard). The
+    // feedback gain is now capped defensively (createSpace in
+    // audio-helpers.js), which fixed every realistic musical case tried
+    // during verification, but this is deliberately not claimed as a full
+    // fix — hence a guard, tested here directly against a synthetic
+    // non-finite buffer rather than against a real score, since no score used
+    // in this project's own examples still reliably reproduces the failure
+    // after the gain cap (a good sign, but not a guarantee against all
+    // amplitude/density combinations).
+    const { assertFiniteRender } = require("../engine/audio/node-offline-adapter");
+    const fakeRendered = {
+        numberOfChannels: 2,
+        getChannelData: (channel) => (channel === 0 ? new Float32Array([0.1, NaN, 0.2]) : new Float32Array([0.1, 0.2, 0.3]))
+    };
+    assert.throws(() => assertFiniteRender(fakeRendered), /non-finite audio output/);
+});
+
+test("a the_room render with finite output passes assertFiniteRender", () => {
+    const { assertFiniteRender } = require("../engine/audio/node-offline-adapter");
+    const fakeRendered = {
+        numberOfChannels: 2,
+        getChannelData: () => new Float32Array([0.1, -0.2, 0.3])
+    };
+    assert.doesNotThrow(() => assertFiniteRender(fakeRendered));
+});
+
+test("a moderate the_room render (realistic musical use) stays clean", async () => {
+    const source = "pulse 60;\nthe_room size: 0.75, mix: 0.3, damp: 0.45;\nsimple_wave frequency: 220, sustain: 5, release: 1, amplitude: 0.4;\nwait 1;";
+    const data = await renderScore(source, { tailSeconds: 1 });
+    assert.ok(data.every((v) => Number.isFinite(v)));
+    assert.ok(data.some((v) => Math.abs(v) > 0.01));
+});
