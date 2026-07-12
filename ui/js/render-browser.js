@@ -27,6 +27,7 @@ async function createOfflineFunctionsRegistry(offlineContext){
         "generateWhiteNoise",
         "ringMod",
         "setPan",
+        "createSpace",
         "nextFunction",
         "samples",
         "functions",
@@ -42,6 +43,7 @@ async function createOfflineFunctionsRegistry(offlineContext){
         helpers.generateWhiteNoise,
         helpers.ringMod,
         helpers.setPan,
+        helpers.createSpace,
         () => {},//offline dispatch is timeline-driven, instruments must not chain
         samples,
         null

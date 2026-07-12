@@ -51,6 +51,7 @@ async function createFunctionsRegistry(context, sampleBanks) {
         generateWhiteNoise: helpers.generateWhiteNoise,
         ringMod: helpers.ringMod,
         setPan: helpers.setPan,
+        createSpace: helpers.createSpace,
         nextFunction: () => {},
         utilities,
         variables,

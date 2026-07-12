@@ -595,6 +595,30 @@ Parameters:
 - **delaytime:** a number greater or equal to 0 representing the delay time as a multiple of the BPM, when 0, there's no delay. Default: 0.
 - **feedback:** a number between 0 and 0.9 to control the delay's feedback. Default: 0.5.
 
+### the_room
+
+Declares a shared reverb for the rest of the score — call it once near the top and
+every instrument dispatched after it (any of them, unmodified) sends its signal
+through the room before reaching wherever the piece's audio was already headed. It
+is the one instrument that doesn't make a sound by itself; it changes where sound
+*goes*. Call it again later to replace the space; leave it out entirely for a dry
+piece. The room's tail keeps ringing after the score's last event, and both the
+Node and browser renderers automatically extend the render to cover it, so nothing
+gets clipped.
+
+```
+pulse 60;
+the_room size: 0.8, mix: 0.4, damp: 0.4;
+odyssey_voice frequency: 110, sustain: 2, cutoff: 800, amplitude: 0.5;
+wait 3;
+```
+
+Parameters:
+
+- **size:** a number between 0 and 1 representing the length of the reverb tail — larger means a bigger room. Default: 0.6.
+- **mix:** a number between 0 and 1 representing the dry/wet balance. Default: 0.3.
+- **damp:** a number between 0 and 1 representing how quickly high frequencies decay in the tail. Default: 0.5.
+
 ### play_sample
 
 Parameters:

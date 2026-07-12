@@ -320,6 +320,8 @@ repeat 3{
 # is the slow weather of their beatings crossing each other.
 # just intonation around A (55): 3/2 fifths, 5/4 thirds.
 
+the_room size: 0.85, mix: 0.35, damp: 0.4;
+
 # I. the surface: the low fifth, breathing at different speeds
 odyssey_voice frequency: 55, frequencytwo: 55.12, detune: 0, wavetwo: 0, attack: 20, decay: 0, sustain: 70, sustainlevel: 1, release: 40, cutoff: 300, contour: 0, q: 1, amplitude: 0.2, pan: -0.2;
 odyssey_voice frequency: 82.5, frequencytwo: 82.66, detune: 0, wavetwo: 0, attack: 30, decay: 0, sustain: 60, sustainlevel: 1, release: 40, cutoff: 260, contour: 0, q: 1, amplitude: 0.13, pan: 0.2;

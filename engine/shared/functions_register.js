@@ -2891,6 +2891,49 @@ function overtoneDrone(nextEvent, {frequency = 55, partials = 8, detune = 5, til
     }
 }
 
+
+/*
+ the_room
+    Declares a shared reverb space for the rest of the score. Every instrument
+    dispatched AFTER this call sends its signal through the room (dry + wet
+    mixed together) before reaching wherever the piece's audio was already
+    headed — the master volume/limiter chain when playing live in the browser,
+    the raw destination when rendering (browser or Node). Call it again later
+    in the score to replace the space; leave it out entirely for a dry piece,
+    which is unaffected. Instruments never connect to the room directly — they
+    keep connecting to 'context.destination' exactly as before, this instrument
+    just points that destination at the room's input.
+    size: a number between 0 and 1 representing the length of the reverb tail, longer means a bigger room
+    mix: a number between 0 and 1 representing the dry/wet balance
+    damp: a number between 0 and 1 representing how quickly high frequencies decay in the tail
+ */
+function theRoom(nextEvent, {size = 0.6, mix = 0.3, damp = 0.5}){
+    // initial validations
+    if(size < 0 || size > 1){
+        throw new Error("'size' value for 'the_room' MUST be between 0 and 1");
+    }
+    if(mix < 0 || mix > 1){
+        throw new Error("'mix' value for 'the_room' MUST be between 0 and 1");
+    }
+    if(damp < 0 || damp > 1){
+        throw new Error("'damp' value for 'the_room' MUST be between 0 and 1");
+    }
+
+    //the true destination this piece's audio was already headed to (the master
+    //chain in the browser, the raw context destination when rendering); captured
+    //once so calling 'the_room' again replaces the space instead of nesting rooms
+    const downstream = context.__elianeRoomDownstream || context.destination;
+    context.__elianeRoomDownstream = downstream;
+
+    const space = createSpace(size, mix, damp);
+    space.output.connect(downstream);
+    Object.defineProperty(context, "destination", { value : space.input, configurable : true });
+
+    if(nextEvent){
+        nextFunction(nextEvent);
+    }
+}
+
 functions = {
     sillyTestSynth,
     simpleWave,
@@ -2915,5 +2958,6 @@ functions = {
     loopSampleLfo,
     slideSample,
     odysseyVoice,
-    overtoneDrone
+    overtoneDrone,
+    theRoom
 };//we add all the functions to the global register

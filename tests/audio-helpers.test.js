@@ -28,11 +28,21 @@ const constructors = {
     OscillatorNode: function (ctx, opts = {}) {
         return { ctx, type: opts.type, frequency: { value: opts.frequency }, connect() {}, start() {}, stop() {} };
     },
-    GainNode: function () {
-        return { gain: makeParam(), connect() {} };
+    GainNode: function (ctx, opts = {}) {
+        const gain = makeParam();
+        if (opts.gain != null) {
+            gain.value = opts.gain;
+        }
+        return { gain, connect() {} };
     },
     StereoPannerNode: function (ctx, opts = {}) {
         return { pan: { value: opts.pan } };
+    },
+    DelayNode: function () {
+        return { delayTime: makeParam(), connect() {} };
+    },
+    BiquadFilterNode: function (ctx, opts = {}) {
+        return { type: opts.type, frequency: makeParam(), connect() {} };
     }
 };
 
@@ -69,4 +79,29 @@ test("generateWhiteNoise fills a buffer with non-zero samples", () => {
 test("setPan builds a stereo panner at the requested position", () => {
     const { setPan } = createAudioHelpers({ context: makeContext(), constructors });
     assert.equal(setPan(-1).pan.value, -1);
+});
+
+test("createSpace returns an input/output pair with a size-derived tail", () => {
+    const { createSpace } = createAudioHelpers({ context: makeContext(), constructors });
+    const space = createSpace(0.6, 0.3, 0.5);
+    assert.ok(typeof space.input.connect === "function");
+    assert.ok(typeof space.output.connect === "function");
+    assert.equal(space.tailSeconds, 0.5 + 0.6 * 7); // must track render-plan.js's roomTailSeconds
+});
+
+test("createSpace splits dry/wet by mix", () => {
+    const { createSpace } = createAudioHelpers({ context: makeContext(), constructors });
+    // the dry leg is built as a GainNode with gain (1 - mix); with the stub
+    // GainNode capturing its initial value, mix: 0.25 should leave 0.75 dry
+    const originalGainNode = constructors.GainNode;
+    const dryGains = [];
+    constructors.GainNode = function (ctx, opts = {}) {
+        const node = originalGainNode(ctx, opts);
+        dryGains.push(opts.gain);
+        return node;
+    };
+    createSpace(0.5, 0.25, 0.5);
+    constructors.GainNode = originalGainNode;
+    assert.ok(dryGains.includes(0.75), `expected a dry gain of 0.75 among ${JSON.stringify(dryGains)}`);
+    assert.ok(dryGains.includes(0.25), `expected a wet gain of 0.25 among ${JSON.stringify(dryGains)}`);
 });

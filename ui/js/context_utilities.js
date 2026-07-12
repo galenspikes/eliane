@@ -23,6 +23,19 @@ const masterLimiter = new DynamicsCompressorNode(context, {
 masterVolume.connect(masterLimiter).connect(hardwareDestination);
 Object.defineProperty(context, "destination", { value : masterVolume, configurable : true });
 
+/*
+    the_room (engine/shared/functions_register.js) re-shadows context.destination
+    to route the rest of a score through a reverb bus, and that shadow is meant
+    to persist across a piece's own re-entrances. But it must NOT leak into a
+    later, unrelated play of a different (dry) score — so every fresh play call
+    resets destination back to the master chain first; a the_room call in the
+    new score re-shadows it again from there.
+*/
+function resetRoom(){
+    Object.defineProperty(context, "destination", { value : masterVolume, configurable : true });
+    delete context.__elianeRoomDownstream;
+}
+
 //meter stuff for UI
 const analyserLeft = context.createAnalyser(); //extract total amplitude from it
 analyserLeft.fftSize = 512; // size of the FFT "window" we snapshot
@@ -31,11 +44,12 @@ analyserRight.fftSize = 512;
 
 /*
     Audio helpers (pulseToSeconds, createOSC, createEnvelope, generateWhiteNoise,
-    ringMod, setPan) come from the shared engine factory so the browser and the
-    Node renderer share one implementation. The browser feeds it the native Web
-    Audio node constructors; the only difference between targets lives here.
+    ringMod, setPan, createSpace) come from the shared engine factory so the
+    browser and the Node renderer share one implementation. The browser feeds it
+    the native Web Audio node constructors; the only difference between targets
+    lives here.
 */
-const { pulseToSeconds, createOSC, createEnvelope, generateWhiteNoise, ringMod, setPan } =
+const { pulseToSeconds, createOSC, createEnvelope, generateWhiteNoise, ringMod, setPan, createSpace } =
     window.elianeAudioHelpers.createAudioHelpers({
         context,
         constructors: { OscillatorNode, GainNode, BiquadFilterNode, DelayNode, StereoPannerNode }

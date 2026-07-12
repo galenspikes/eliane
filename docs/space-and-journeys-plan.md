@@ -4,10 +4,12 @@ Two features from the roadmap's instrument lane, planned together because they
 share a goal: éliane pieces that *breathe over minutes*, not just seconds.
 Both were 💭 items requiring a design conversation — this document is it.
 
-Spikes already run (2026-07-12): the Node backend (`web-audio-engine`) supports
-`createConvolver`, and instance-level `destination` shadowing works there with
-audio flowing through the shadowed chain. Both architectural bets below are
-therefore grounded, not hoped.
+Spikes run (2026-07-12): the Node backend (`web-audio-engine`) exposes
+`createConvolver`, but a click-through-impulse test showed it renders silence —
+the node exists but doesn't convolve. Convolution is ruled out; `the_room`
+(built the same day) uses the Schroeder-network fallback from the start. The
+other spike held: instance-level `destination` shadowing works in all three
+homes, confirmed both in isolation and by `the_room` actually shipping.
 
 ---
 
@@ -22,6 +24,20 @@ ARP era), E8.
 Every voice plays bone-dry against silence. For drone work, space is half the
 genre. Reverb must reach **all three homes** — browser live playback, browser
 offline render, Node render — or C4's "what I heard is what I render" breaks.
+
+### Status: ✅ shipped
+
+Built as designed below, with the convolver branch dropped per the spike
+above. `createSpace` lives in `engine/shared/audio-helpers.js` (Schroeder:
+4 parallel damped combs + 2 series allpasses); `the_room` is registered in
+`engine/shared/functions_register.js`; `render-plan.js` extends renders to
+cover the tail; destination-shadowing is wired into all three homes, with an
+explicit reset at the start of each new browser play so a room from one score
+never leaks into the next (a real bug caught during browser verification, not
+a hypothetical). Tests: `tests/the-room.test.js` (rendered dry-vs-wet tail
+energy, mix:0 bypass, replace-on-second-call, validation), `tests/audio-helpers.test.js`
+(createSpace structural checks), `tests/render-plan.test.js` (room-tail-aware
+duration). "a lake of tones" now runs through a room in the examples.
 
 ### Architecture: a score-declared space, not an instrument parameter
 
