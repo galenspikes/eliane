@@ -17,6 +17,13 @@ Write a score (or pick one from the examples dropdown), press **play**
 (ctrl/cmd + enter), and press **render** to export the piece as a WAV download.
 Requires [Node.js](https://nodejs.org) 18 or newer; `ctrl+c` stops the server.
 
+To open a specific browser instead of your system default (Safari in particular
+has Web Audio quirks — Firefox and Chrome are the happy path):
+
+```bash
+BROWSER=firefox npm start    # or BROWSER="Google Chrome" on macOS; BROWSER=none opens nothing
+```
+
 ## what
 
 *éliane* is an environment for programming electronic music, whose main concern is to **separate the sound design from the sequencing**, allowing the creation of, for a lack of a better name, "scripted scores". At its very core it's just a **code based function sequencer** I developed with the aim of making my workflow a little more playful and inspiring.

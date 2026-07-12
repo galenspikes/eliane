@@ -5,8 +5,9 @@
  * your browser at /ui/. Also used by measure-drift so there is exactly one
  * static server implementation in the repo.
  *
- *   npm start            # port 8000 (or the next free one)
- *   PORT=9000 npm start  # pick a port
+ *   npm start                    # port 8000 (or the next free one)
+ *   PORT=9000 npm start          # pick a port
+ *   BROWSER=firefox npm start    # open a specific browser (BROWSER=none to not open one)
  */
 
 const http = require("http");
@@ -50,8 +51,25 @@ function createRepoServer() {
 }
 
 function openBrowser(url) {
-    const openers = { darwin: ["open", [url]], win32: ["cmd", ["/c", "start", "", url]] };
-    const [command, args] = openers[process.platform] || ["xdg-open", [url]];
+    // BROWSER picks the browser (e.g. BROWSER=firefox npm start); BROWSER=none skips opening
+    const preferred = process.env.BROWSER;
+    if (preferred === "none") {
+        return;
+    }
+    let command;
+    let args;
+    if (preferred) {
+        if (process.platform === "darwin") {
+            [command, args] = ["open", ["-a", preferred, url]];
+        } else if (process.platform === "win32") {
+            [command, args] = ["cmd", ["/c", "start", "", preferred, url]];
+        } else {
+            [command, args] = [preferred, [url]];
+        }
+    } else {
+        const openers = { darwin: ["open", [url]], win32: ["cmd", ["/c", "start", "", url]] };
+        [command, args] = openers[process.platform] || ["xdg-open", [url]];
+    }
     try {
         spawn(command, args, { stdio: "ignore", detached: true }).on("error", () => {}).unref();
     } catch {
