@@ -44,10 +44,13 @@ textarea{
     height:calc(100vh - 40px);
     display:flex;
     flex-direction:column;
-    justify-content: space-between;
+    gap:16px;
+    overflow-y:auto; /* the panel scrolls; sections never shrink into each other */
+}
+.right-panel > section{
+    flex-shrink:0;
 }
 .info{
-    min-height:20vh;
     text-align:right;
 }
 .info h1{
@@ -86,6 +89,7 @@ textarea{
     text-align:left;
     padding-top:10px;
     color:#ddd;
+    font-size:0.85em;
 }
 .info .error{
     color:#f00;
@@ -103,7 +107,7 @@ textarea{
     color:white;
     border-radius:10px;
     width:30%;
-    padding:20px 0;
+    padding:12px 0;
     font-family:monospace;
     cursor:pointer;
     transition: background-color 0.5s;
@@ -179,14 +183,14 @@ textarea{
 }
 .meter{
     width:calc(45% - 20px);
-    height:320px;
-    padding:10px;
+    height:150px;
+    padding:8px;
     border:1px dashed #eee;
     display:flex;
     flex-direction: column-reverse;
 }
 .meter div{
-    flex-basis: calc(275px / 10); /*320px - 45px(margin top in every div from the second on) --> 275px*/
+    flex:1 1 auto;
     background-color:#0f0;
     opacity:0;
 }
@@ -194,7 +198,7 @@ textarea{
     opacity:1;
 }
 .meter div:not(:last-child){
-    margin-top:5px;
+    margin-top:4px;
 }
 .meter div:nth-child(7),
 .meter div:nth-child(8){
