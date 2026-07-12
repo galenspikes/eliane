@@ -4,6 +4,19 @@ You can find an online working version of *éliane* [here](https://jgms.github.i
 
 If you want to see some code examples you can go [here](https://github.com/jgms/construye-un-castillo), and if you just want to listen to said examples, you can go [here](https://maravillosarealidad.bandcamp.com/album/construye-un-castillo-chalo-abajo).
 
+## quick start
+
+```bash
+git clone https://github.com/galenspikes/eliane.git
+cd eliane
+npm install
+npm start   # serves the studio and opens http://localhost:8000/ui/
+```
+
+Write a score (or pick one from the examples dropdown), press **play**
+(ctrl/cmd + enter), and press **render** to export the piece as a WAV download.
+Requires [Node.js](https://nodejs.org) 18 or newer; `ctrl+c` stops the server.
+
 ## what
 
 *éliane* is an environment for programming electronic music, whose main concern is to **separate the sound design from the sequencing**, allowing the creation of, for a lack of a better name, "scripted scores". At its very core it's just a **code based function sequencer** I developed with the aim of making my workflow a little more playful and inspiring.
@@ -848,10 +861,11 @@ samples/   WAV sample banks used by the renderer
 tests/     node:test suites
 ```
 
-To run the browser version locally, serve the repo root and open `/ui/`:
+To run the browser version locally:
 
 ```bash
-python3 -m http.server   # then open http://localhost:8000/ui/
+npm start                # serves the repo root and opens http://localhost:8000/ui/
+python3 -m http.server   # ...or any static server pointed at the repo root works too
 ```
 
 See `CLAUDE.md` for the architecture and the rule about the single-sourced shared scripts.

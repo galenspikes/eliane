@@ -62,6 +62,7 @@ deliberate design that keeps the browser and Node paths from drifting.
 
 ```bash
 npm install
+npm start                # zero-dependency local server + opens /ui/
 npm test                 # node:test
 npm run lint             # eslint (warnings ok; errors fail CI)
 npm run render -- <file> --out out.wav

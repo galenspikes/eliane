@@ -15,6 +15,7 @@
     "node": ">=18"
   },
   "scripts": {
+    "start": "node scripts/serve.js",
     "compile": "node cli/eliane-compile.js",
     "render": "node cli/eliane-render.js",
     "repl": "node cli/eliane-repl.js",

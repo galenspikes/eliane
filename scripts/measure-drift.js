@@ -22,11 +22,8 @@
 /* global window, document, functions */
 // ^ page-side globals referenced inside the page.evaluate callbacks below
 
-const http = require("http");
 const fs = require("fs");
-const path = require("path");
-
-const REPO_ROOT = path.resolve(__dirname, "..");
+const { createRepoServer } = require("./serve");
 
 function parseArgs(argv) {
     const args = { events: 60, grid: 250, tolerance: 30 };
@@ -55,37 +52,6 @@ function findChromium() {
     return found;
 }
 
-const MIME = {
-    ".html": "text/html",
-    ".js": "text/javascript",
-    ".css": "text/css",
-    ".json": "application/json",
-    ".wav": "audio/wav"
-};
-
-function serveRepo() {
-    const server = http.createServer((req, res) => {
-        const urlPath = decodeURIComponent(new URL(req.url, "http://x").pathname);
-        let filePath = path.join(REPO_ROOT, urlPath);
-        if (!filePath.startsWith(REPO_ROOT)) {
-            res.writeHead(403).end();
-            return;
-        }
-        if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
-            filePath = path.join(filePath, "index.html");
-        }
-        fs.readFile(filePath, (err, data) => {
-            if (err) {
-                res.writeHead(404).end();
-                return;
-            }
-            res.writeHead(200, { "content-type": MIME[path.extname(filePath)] || "application/octet-stream" });
-            res.end(data);
-        });
-    });
-    return new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve(server)));
-}
-
 async function main() {
     const { events, grid, tolerance } = parseArgs(process.argv.slice(2));
 
@@ -100,7 +66,8 @@ async function main() {
     // pulse 60 makes one pulse 1000ms, so `wait` is the grid in seconds
     const score = `pulse 60;\nrepeat ${events}{\n   simple_wave frequency: 220, amplitude: 0.1, release: 0.1;\n   wait ${grid / 1000};\n}`;
 
-    const server = await serveRepo();
+    const server = createRepoServer();
+    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
     const port = server.address().port;
     const browser = await chromium.launch({
         executablePath: findChromium(),
