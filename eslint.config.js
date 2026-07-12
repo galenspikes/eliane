@@ -12,12 +12,12 @@ const prettier = require("eslint-config-prettier");
  */
 module.exports = [
     {
-        ignores: ["node_modules/**", "samples/**", "research/**"]
+        ignores: ["node_modules/**", "samples/**", "research/**", "desktop/node_modules/**", "desktop/dist/**", "desktop/build/**"]
     },
     js.configs.recommended,
     {
-        // Node CommonJS: engine internals, CLIs, tests, scripts, root config files
-        files: ["engine/**/*.js", "cli/**/*.js", "tests/**/*.js", "scripts/**/*.js", "*.config.js"],
+        // Node CommonJS: engine internals, CLIs, tests, scripts, the desktop shell, root config files
+        files: ["engine/**/*.js", "cli/**/*.js", "tests/**/*.js", "scripts/**/*.js", "desktop/**/*.js", "*.config.js"],
         languageOptions: {
             ecmaVersion: 2022,
             sourceType: "commonjs",

@@ -21,6 +21,8 @@
     "repl": "node cli/eliane-repl.js",
     "test": "node --test tests/*.test.js",
     "measure-drift": "node scripts/measure-drift.js",
+    "desktop": "npm --prefix desktop start",
+    "desktop:dist": "npm --prefix desktop run dist",
     "lint": "eslint .",
     "format": "prettier --write ."
   },

@@ -24,6 +24,23 @@ has Web Audio quirks — Firefox and Chrome are the happy path):
 BROWSER=firefox npm start    # or BROWSER="Google Chrome" on macOS; BROWSER=none opens nothing
 ```
 
+### as a desktop app
+
+If you'd rather have a double-click app than a terminal command and a browser tab,
+`desktop/` wraps the exact same studio in Electron — same engine, same UI, no fork:
+
+```bash
+cd desktop
+npm install       # one-time; downloads Electron itself, so it needs real internet access
+npm start         # opens the éliane window directly, no browser tab
+npm run dist      # builds a real installer (.dmg / .exe / .AppImage) into desktop/dist/
+```
+
+(Or from the repo root: `npm run desktop` / `npm run desktop:dist`, after that one-time
+`npm install` inside `desktop/`.) The desktop shell (`desktop/main.js`) does nothing but
+open a window onto the same local server `npm start` uses — it never forks the engine or
+the UI, so anything that works in the browser works here too.
+
 ## what
 
 *éliane* is an environment for programming electronic music, whose main concern is to **separate the sound design from the sequencing**, allowing the creation of, for a lack of a better name, "scripted scores". At its very core it's just a **code based function sequencer** I developed with the aim of making my workflow a little more playful and inspiring.

@@ -35,6 +35,9 @@ ui/                     # browser app glue (non-engine)
 cli/
   eliane.js             # dispatcher: eliane <compile|render|repl>
   eliane-compile.js, eliane-render.js, eliane-repl.js
+desktop/                # Electron shell: packaging only, no engine/UI fork (own package.json)
+  main.js               # opens a BrowserWindow onto the same local server npm start uses
+  resolve-serve-path.js # dev-vs-packaged path resolution, split out to be unit-testable
 samples/                # WAV sample banks (needed by the Node renderer + playSample)
 tests/                  # node:test
 ETHOS.md                # the project ethic, as numbered principles (E1-E8)
