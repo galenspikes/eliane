@@ -9,7 +9,6 @@
     "dist": "electron-builder"
   },
   "devDependencies": {
-    "@electron/osx-sign": "^1.3.1",
     "electron": "^43.1.0",
     "electron-builder": "^25.0.0"
   },
