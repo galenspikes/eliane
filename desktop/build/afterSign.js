@@ -27,7 +27,7 @@ module.exports = async function afterSign(context) {
     await signAsync({
         app: appPath,
         identity: "-",
-        "identity-validation": false,
+        identityValidation: false,
         hardenedRuntime: true,
         entitlements: entitlementsPath,
         entitlementsInherit: entitlementsPath
