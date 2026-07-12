@@ -1,0 +1,42 @@
+{
+  "name": "eliane-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "éliane as a double-click desktop app — packaging only, no engine/UI fork.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "org.eliane.desktop",
+    "productName": "éliane",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": ["main.js", "package.json"],
+    "extraResources": [
+      {
+        "from": "..",
+        "to": "app",
+        "filter": ["engine/**/*", "ui/**/*", "samples/**/*", "scripts/serve.js", "!**/node_modules/**"]
+      }
+    ],
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.music"
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Audio"
+    }
+  }
+}
