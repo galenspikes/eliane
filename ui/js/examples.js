@@ -309,5 +309,61 @@ repeat 3{
    ftwo = f * 1.416;
    odyssey_voice frequency: f, frequencytwo: ftwo, mix: 0.15, ringmod: 1, waveone: 1, wavetwo: 1, attack: 0.01, decay: 2.5, sustain: 0, sustainlevel: 0.05, release: 2.5, cutoff: 4000, contour: 0, q: 1, amplitude: 0.25, delaytime: 1.5, feedback: 0.35, pan: 0.3;
 }`
+},
+{
+   name : "piece: a lake of tones (6 min)",
+   code : `pulse 60;
+
+# a lake of tones
+# a long drone in twelve entrances. nothing here is an event to notice:
+# every voice is two oscillators a fraction of a hertz apart, and the piece
+# is the slow weather of their beatings crossing each other.
+# just intonation around A (55): 3/2 fifths, 5/4 thirds.
+
+# I. the surface: the low fifth, breathing at different speeds
+odyssey_voice frequency: 55, frequencytwo: 55.12, detune: 0, wavetwo: 0, attack: 20, decay: 0, sustain: 70, sustainlevel: 1, release: 40, cutoff: 300, contour: 0, q: 1, amplitude: 0.2, pan: -0.2;
+odyssey_voice frequency: 82.5, frequencytwo: 82.66, detune: 0, wavetwo: 0, attack: 30, decay: 0, sustain: 60, sustainlevel: 1, release: 40, cutoff: 260, contour: 0, q: 1, amplitude: 0.13, pan: 0.2;
+wait 30;
+
+# II. the octave joins
+odyssey_voice frequency: 110, frequencytwo: 110.2, detune: 0, wavetwo: 0, attack: 25, decay: 0, sustain: 60, sustainlevel: 1, release: 45, cutoff: 480, contour: 0, q: 1, amplitude: 0.11, pan: 0.35;
+wait 25;
+
+# III. an fm halo hangs above the water
+seven_fm frequency: 220, attack: 35, sustain: 80, release: 50, modone: 0.5, depthone: 25, lfoone: 0.03, modtwo: 1.5, depthtwo: 40, lfotwo: 0.05, amplitude: 0.07, pan: -0.35;
+wait 30;
+
+# IV. the third arrives, asking
+odyssey_voice frequency: 137.5, frequencytwo: 137.78, detune: 0, wavetwo: 0, attack: 30, decay: 0, sustain: 45, sustainlevel: 1, release: 40, cutoff: 520, contour: 0, q: 1, amplitude: 0.07, pan: -0.45;
+wait 25;
+
+# V. the low A swells again underneath, beating slower than before
+odyssey_voice frequency: 55, frequencytwo: 55.09, detune: 0, wavetwo: 0, attack: 25, decay: 0, sustain: 55, sustainlevel: 1, release: 50, cutoff: 320, contour: 0, q: 1, amplitude: 0.15, pan: 0;
+wait 30;
+
+# VI. the fifth above the octave, thin
+odyssey_voice frequency: 165, frequencytwo: 165.3, detune: 0, wavetwo: 0, attack: 30, decay: 0, sustain: 40, sustainlevel: 1, release: 40, cutoff: 620, contour: 0, q: 1, amplitude: 0.06, pan: 0.45;
+wait 30;
+
+# VII. a second halo, higher and quieter
+seven_fm frequency: 330, attack: 40, sustain: 50, release: 45, modone: 0.5, depthone: 18, lfoone: 0.025, modtwo: 1.5, depthtwo: 28, lfotwo: 0.04, amplitude: 0.045, pan: 0.3;
+wait 30;
+
+# VIII. the fifth returns, a little darker
+odyssey_voice frequency: 82.5, frequencytwo: 82.62, detune: 0, wavetwo: 0, attack: 25, decay: 0, sustain: 45, sustainlevel: 1, release: 50, cutoff: 240, contour: 0, q: 1, amplitude: 0.1, pan: -0.25;
+wait 25;
+
+# IX. and the octave, slower still
+odyssey_voice frequency: 110, frequencytwo: 110.15, detune: 0, wavetwo: 0, attack: 30, decay: 0, sustain: 35, sustainlevel: 1, release: 50, cutoff: 440, contour: 0, q: 1, amplitude: 0.08, pan: 0.25;
+wait 30;
+
+# X. the ground: the E below everything
+odyssey_voice frequency: 41.25, frequencytwo: 41.34, detune: 0, wavetwo: 0, attack: 20, decay: 0, sustain: 35, sustainlevel: 1, release: 50, cutoff: 200, contour: 0, q: 1, amplitude: 0.17, pan: 0;
+wait 25;
+
+# XI. one high shimmer, almost not there
+odyssey_voice frequency: 275, frequencytwo: 275.5, detune: 0, wavetwo: 0, attack: 30, decay: 0, sustain: 25, sustainlevel: 1, release: 35, cutoff: 900, contour: 0, q: 1, amplitude: 0.035, pan: 0.5;
+
+# XII. after this, only releases: the lake empties for the last minute and a half`
 }
 ]

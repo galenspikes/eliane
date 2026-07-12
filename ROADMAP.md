@@ -122,6 +122,7 @@ verbatim.
 | ⬜ | Pulse width + PWM oscillator (two-saw or PeriodicWave trick — Web Audio has no native pulse) | C8 | E3, E8 |
 | ⬜ | A 24dB/octave ladder-style option (cascaded biquads) for later-Odyssey/2500 filter territory | C8 | E8 |
 | ⬜ | Pink noise alongside the white noise helper | C8 | E8 |
+| ⬜ | A space to put the sound in: shared reverb (ConvolverNode / generated impulse) — the most audible missing piece for drone work | C8, C1 | E8 |
 | 💭 | An ARP 2500-flavored long-form drone voice beyond `seven_fm` (the namesake's actual instrument; the research corpus documents her patching practice) | C8, C1 | E6, E8 |
 
 ### phase 3 — deeper time & parity
