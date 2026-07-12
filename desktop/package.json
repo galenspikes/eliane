@@ -15,7 +15,7 @@
   },
   "build": {
     "appId": "org.eliane.desktop",
-    "productName": "éliane",
+    "productName": "eliane",
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -44,7 +44,11 @@
       "hardenedRuntime": true,
       "gatekeeperAssess": false,
       "entitlements": "build/entitlements.mac.plist",
-      "entitlementsInherit": "build/entitlements.mac.plist"
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "extendInfo": {
+        "CFBundleName": "éliane",
+        "CFBundleDisplayName": "éliane"
+      }
     },
     "win": {
       "target": "nsis"
