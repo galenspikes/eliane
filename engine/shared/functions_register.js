@@ -2796,7 +2796,7 @@ function odysseyVoice(nextEvent,{frequency = 110, frequencytwo = 0, detune = 8, 
     tilt: overtone roll-off exponent; partial gain ~ 1 / harmonic^tilt (>= 0)
     fundamental: level of the 1st partial, 0..1; kept low so overtones dominate
         ("if the fundamental is played too insistently, it ... wipes out the whole
-        filigreed world")
+        filigreed world" — from the same IRCAM workcourse, by Emmanuelle Majeau-Bettez)
     attack/sustain/release: envelope times as multiples of the CURRENT bpm (>= 0)
     amplitude: overall level, 0..1 (defaults low — her music lives pianissimo–piano)
     pan: stereo position, -1..1
