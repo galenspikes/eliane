@@ -16,7 +16,7 @@ homes, confirmed both in isolation and by `the_room` actually shipping.
 ## Part 1 — the room (shared reverb)
 
 **Story:** C8/C1 · **Ethos:** E4 (one source, three homes), E6 (space as a
-compositional dimension — the corpus documents spatialization as central to the
+compositional dimension — Radigue's sources document spatialization as central to the
 ARP era), E8.
 
 ### The problem
@@ -192,7 +192,7 @@ release:
 | `frequency` → `frequencyto` | microtonal drift (subsumes the `drift_drone` roadmap idea) |
 | `detune` → `detuneto` | beating that slows down / speeds up over minutes |
 | `cutoff` → `cutoffto` | "open your filter over the next three minutes" |
-| `q` → `qto` | approach self-oscillation (near-instability, the corpus theme) |
+| `q` → `qto` | approach self-oscillation (near-instability, a Radigue theme) |
 | `pan` → `panto` | spatial drift (browser/real-pan homes) |
 
 Plus: `wave` (0 sine / 1 triangle), `curve` (0 linear / 1 exponential ramps),

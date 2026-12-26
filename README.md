@@ -584,8 +584,7 @@ Parameters:
 
 ### overtone_drone
 
-A sustained drone built the way Éliane Radigue's sources describe her sound (this one
-came out of the research corpus, via PR #3): a fixed, **deliberately understated
+A sustained drone built the way Éliane Radigue's sources describe her sound: a fixed, **deliberately understated
 fundamental** whose natural harmonics carry the music, each partial voiced as a **pair
 of sines a few cents apart** so they beat against each other. The beating comes from
 detuning, not vibrato — matching her avoidance of gestural pitch-writing. Defaults sit
@@ -1020,4 +1019,3 @@ python3 -m http.server   # ...or any static server pointed at the repo root work
 See `CLAUDE.md` for the architecture and the rule about the single-sourced shared scripts.
 The project's ethic is formalized in [`ETHOS.md`](./ETHOS.md), and [`ROADMAP.md`](./ROADMAP.md)
 traces planned work back to user stories and to that ethic.
-Research about Éliane Radigue herself is being handed off to a separate `eliane-radigue` repository (`scripts/extract-research.sh` prepares the split); until that happens it lives in `research/`.

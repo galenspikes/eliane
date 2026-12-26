@@ -12,7 +12,7 @@ const prettier = require("eslint-config-prettier");
  */
 module.exports = [
     {
-        ignores: ["node_modules/**", "samples/**", "research/**", "desktop/node_modules/**", "desktop/dist/**", "desktop/build/**"]
+        ignores: ["node_modules/**", "samples/**", "desktop/node_modules/**", "desktop/dist/**", "desktop/build/**"]
     },
     js.configs.recommended,
     {

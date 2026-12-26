@@ -1,6 +1,5 @@
 node_modules
 samples
-research
 package-lock.json
 # kept verbatim — single-sourced parser + instrument register
 engine/shared/interpreter.js

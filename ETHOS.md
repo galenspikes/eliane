@@ -5,15 +5,15 @@
 language's limitations as creative opportunities, in the naming of the project
 after [Éliane Radigue](https://en.wikipedia.org/wiki/%C3%89liane_Radigue), and in
 the engineering rule that the browser and Node must run the very same files. But
-it has lived scattered across the README, the research corpus, and the code
-comments. This document gathers it in one place and turns it into principles
+it has lived scattered across the README, notes kept outside this repo, and the
+code comments. This document gathers it in one place and turns it into principles
 that future work must answer to.
 
 The voice here is the project's, not any one contributor's. The origins are
 [Joaquín Mendoza Sebastián](https://maravillosarealidad.bandcamp.com/)'s: *éliane*
 was built to serve his own practice, opened up so students and strangers could
 make it their own. Everything below is a distillation of intent already present
-in his README and in the Radigue research notes (`research/radigue/analysis.md`),
+in his README and in separate notes on Radigue's work,
 formalized so the roadmap can be checked against it.
 
 ## the three threads
@@ -22,7 +22,7 @@ formalized so the roadmap can be checked against it.
 
 Radigue's work teaches attention: micro-variation, long-form unfolding, sound
 revealing its own inner activity — beating, partials, interference — rather than
-having form imposed on it. The research corpus in this repo is careful about the
+having form imposed on it. The project is careful about the
 relationship: *éliane* is **homage plus partial aesthetic overlap, not technical
 equivalence**. She composed through long listening cycles and oral transmission;
 this is a text language with explicit event dispatch. We do not pretend
