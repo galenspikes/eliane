@@ -1,6 +1,8 @@
 As with any other sound producing software, remember to **be careful with your ears**.
 
-You can find an online working version of *éliane* [here](https://jgms.github.io/eliane/). But the real fun starts once you download it and start making your own sounds. For the time being, *éliane* is not available for mobile devices. This repository is a fork that also deploys its own copy via GitHub Pages on every push to `master` (the app lives under `/ui/`).
+> This repository is a fork of [jgms/eliane](https://github.com/jgms/eliane) by Joaquín Mendoza Sebastián, who created *éliane*. The first-person text in this README ("I", "my") is his. The fork adds command-line tools, a Node library, WAV export from the browser, a desktop wrapper and five instruments: `odyssey_voice`, `overtone_drone`, `beating_drone`, `adnos_voice` and `the_room`.
+
+You can find an online working version of the original *éliane* [here](https://jgms.github.io/eliane/), and of this fork [here](https://galenspikes.github.io/eliane/ui/). But the real fun starts once you download it and start making your own sounds. For the time being, *éliane* is not available for mobile devices.
 
 If you want to see some code examples you can go [here](https://github.com/jgms/construye-un-castillo), and if you just want to listen to said examples, you can go [here](https://maravillosarealidad.bandcamp.com/album/construye-un-castillo-chalo-abajo).
 
