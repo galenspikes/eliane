@@ -1,6 +1,18 @@
-As with any other sound producing software, remember to **be careful with your ears**.
+## what's different in this fork
 
-> This repository is a fork of [jgms/eliane](https://github.com/jgms/eliane) by Joaquín Mendoza Sebastián, who created *éliane*. The first-person text in this README ("I", "my") is his. The fork adds command-line tools, a Node library, WAV export from the browser, a desktop wrapper and five instruments: `odyssey_voice`, `overtone_drone`, `beating_drone`, `adnos_voice` and `the_room`.
+This is a fork of [jgms/eliane](https://github.com/jgms/eliane) by Joaquín Mendoza Sebastián, who created *éliane*. The language is the same: the interpreter is the original, unchanged. This fork adds:
+
+- **five instruments:** `odyssey_voice`, `overtone_drone`, `beating_drone`, `adnos_voice` and `the_room`
+- **in the browser app:** WAV export, a menu of example scores, saved scores, a position display, keyboard shortcuts, and a volume control with a limiter
+- **command-line tools** to compile, render to WAV and run a REPL
+- **a Node library**
+- **a desktop app** (Electron)
+
+The first-person text below ("I", "my") is Joaquín's.
+
+---
+
+As with any other sound producing software, remember to **be careful with your ears**.
 
 You can find an online working version of the original *éliane* [here](https://jgms.github.io/eliane/), and of this fork [here](https://galenspikes.github.io/eliane/ui/). But the real fun starts once you download it and start making your own sounds. For the time being, *éliane* is not available for mobile devices.
 
